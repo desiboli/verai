@@ -1,0 +1,3 @@
+{
+  "extends": "@verai/config/tsconfig.base.json"
+}
