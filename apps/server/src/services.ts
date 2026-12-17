@@ -1,5 +1,5 @@
 import { createAuth } from "@verai/auth";
-import { createDb } from "@verai/db";
+import { createDb } from "../../../packages/db/src";
 
 import { ENV } from "./env.server";
 
