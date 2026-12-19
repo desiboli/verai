@@ -1,6 +1,6 @@
 # 003 — Verify the server certificate instead of channel binding for the backend's Postgres connection
 
-Proposed for review · 2026-12-19 · Awaiting the user's approval · Design doc 7.9 and 7.13, `.claude/rules/database.md` · Supersedes nothing
+Accepted · 2026-12-19 · Approved by the repository owner · Design doc 7.9 and 7.13, `.claude/rules/database.md` · Supersedes nothing
 
 ## Context
 
@@ -20,7 +20,7 @@ The auth service is not affected. It uses Neon's HTTP driver, which connects ove
   - `sslmode=require`, `verify-ca`, `verify-full` and a missing `sslmode` all become `ssl=True`. Only an explicit `disable`, `allow` or `prefer` turns verification off, for example for a local Postgres in tests. These modes also permit plaintext: `allow` tries it first, and `prefer` falls back to it. So a deployed `DATABASE_URL` must never use them.
   - A repeated or unknown `sslmode` stops startup with an error that holds no part of the URL. Otherwise asyncpg would quietly disable TLS for a repeated value, and an unknown one would look like the database being down.
 
-`apps/backend/src/verai/core/database.py` (`create_database_engine`) implements this, and `apps/backend/tests/test_database_tls.py` checks it against local listeners: one that refuses TLS, so the client must never fall back to plaintext, and one that presents a certificate no trusted CA signed, so the client must refuse to log in. The user approves or rejects this decision before the change merges.
+`apps/backend/src/verai/core/database.py` (`create_database_engine`) implements this, and `apps/backend/tests/test_database_tls.py` checks it against local listeners: one that refuses TLS, so the client must never fall back to plaintext, and one that presents a certificate no trusted CA signed, so the client must refuse to log in. The repository owner accepted this decision on 2026-12-19.
 
 ## Consequences
 
