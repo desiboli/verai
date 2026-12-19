@@ -7,6 +7,7 @@ export default defineConfig({
   dialect: "postgresql",
   schemaFilter: ["public"],
   dbCredentials: {
-    url: process.env.DATABASE_URL || "",
+    // Migrations use the direct connection, never the pooler (database.md).
+    url: process.env.DATABASE_URL_UNPOOLED || "",
   },
 });
