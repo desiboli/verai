@@ -14,9 +14,11 @@ import { authClient } from "@/lib/auth-client";
 import { NAV_THEME } from "@/lib/constants";
 import { useColorScheme } from "@/lib/use-color-scheme";
 
+const failureMessage = "Det gick inte att logga in. Försök igen.";
+
 const signInSchema = z.object({
-  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address"),
-  password: z.string().min(1, "Password is required").min(8, "Use at least 8 characters"),
+  email: z.string().trim().min(1, "Ange en e-postadress.").email("Ange en giltig e-postadress."),
+  password: z.string().min(1, "Ange ditt lösenord.").min(8, "Ange minst 8 tecken i lösenordet."),
 });
 
 function getErrorMessage(error: unknown): string | null {
@@ -60,27 +62,26 @@ function SignIn() {
       onSubmit: signInSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      await authClient.signIn.email(
-        {
-          email: value.email.trim(),
-          password: value.password,
-        },
-        {
-          onError(error) {
-            setError(error.error?.message || "Failed to sign in");
-          },
-          onSuccess() {
-            setError(null);
-            formApi.reset();
-          },
-        },
-      );
+      const { error } = await authClient.signIn.email({
+        email: value.email.trim(),
+        password: value.password,
+      });
+      if (error) {
+        setError(failureMessage);
+        return;
+      }
+      setError(null);
+      formApi.reset();
     },
   });
 
+  function submit() {
+    form.handleSubmit().catch(() => setError(failureMessage));
+  }
+
   return (
     <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-      <Text style={[styles.title, { color: theme.text }]}>Sign In</Text>
+      <Text style={[styles.title, { color: theme.text }]}>Logga in</Text>
 
       <form.Subscribe
         selector={(state) => ({
@@ -112,7 +113,7 @@ function SignIn() {
                         backgroundColor: theme.background,
                       },
                     ]}
-                    placeholder="Email"
+                    placeholder="E-post"
                     placeholderTextColor={theme.text}
                     value={field.state.value}
                     onBlur={field.handleBlur}
@@ -139,7 +140,7 @@ function SignIn() {
                         backgroundColor: theme.background,
                       },
                     ]}
-                    placeholder="Password"
+                    placeholder="Lösenord"
                     placeholderTextColor={theme.text}
                     value={field.state.value}
                     onBlur={field.handleBlur}
@@ -150,13 +151,13 @@ function SignIn() {
                       }
                     }}
                     secureTextEntry
-                    onSubmitEditing={form.handleSubmit}
+                    onSubmitEditing={submit}
                   />
                 )}
               </form.Field>
 
               <TouchableOpacity
-                onPress={form.handleSubmit}
+                onPress={submit}
                 disabled={isSubmitting}
                 style={[
                   styles.button,
@@ -169,7 +170,7 @@ function SignIn() {
                 {isSubmitting ? (
                   <ActivityIndicator size="small" color="#ffffff" />
                 ) : (
-                  <Text style={styles.buttonText}>Sign In</Text>
+                  <Text style={styles.buttonText}>Logga in</Text>
                 )}
               </TouchableOpacity>
             </>

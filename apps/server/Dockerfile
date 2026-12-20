@@ -16,6 +16,5 @@ COPY --from=builder /app /app
 EXPOSE 3000
 
 WORKDIR /app/apps/server
-# Run as the image's unprivileged user
 USER bun
 CMD ["bun", "dist/index.mjs"]

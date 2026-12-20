@@ -14,10 +14,12 @@ import { authClient } from "@/lib/auth-client";
 import { NAV_THEME } from "@/lib/constants";
 import { useColorScheme } from "@/lib/use-color-scheme";
 
+const failureMessage = "Det gick inte att skapa kontot. Försök igen.";
+
 const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").min(2, "Name must be at least 2 characters"),
-  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address"),
-  password: z.string().min(1, "Password is required").min(8, "Use at least 8 characters"),
+  name: z.string().trim().min(1, "Ange ditt namn.").min(2, "Ange minst 2 tecken i namnet."),
+  email: z.string().trim().min(1, "Ange en e-postadress.").email("Ange en giltig e-postadress."),
+  password: z.string().min(1, "Ange ditt lösenord.").min(8, "Ange minst 8 tecken i lösenordet."),
 });
 
 function getErrorMessage(error: unknown): string | null {
@@ -62,28 +64,27 @@ function SignUp() {
       onSubmit: signUpSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      await authClient.signUp.email(
-        {
-          name: value.name.trim(),
-          email: value.email.trim(),
-          password: value.password,
-        },
-        {
-          onError(error) {
-            setError(error.error?.message || "Failed to sign up");
-          },
-          onSuccess() {
-            setError(null);
-            formApi.reset();
-          },
-        },
-      );
+      const { error } = await authClient.signUp.email({
+        name: value.name.trim(),
+        email: value.email.trim(),
+        password: value.password,
+      });
+      if (error) {
+        setError(failureMessage);
+        return;
+      }
+      setError(null);
+      formApi.reset();
     },
   });
 
+  function submit() {
+    form.handleSubmit().catch(() => setError(failureMessage));
+  }
+
   return (
     <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-      <Text style={[styles.title, { color: theme.text }]}>Create Account</Text>
+      <Text style={[styles.title, { color: theme.text }]}>Skapa konto</Text>
 
       <form.Subscribe
         selector={(state) => ({
@@ -115,7 +116,7 @@ function SignUp() {
                         backgroundColor: theme.background,
                       },
                     ]}
-                    placeholder="Name"
+                    placeholder="Namn"
                     placeholderTextColor={theme.text}
                     value={field.state.value}
                     onBlur={field.handleBlur}
@@ -140,7 +141,7 @@ function SignUp() {
                         backgroundColor: theme.background,
                       },
                     ]}
-                    placeholder="Email"
+                    placeholder="E-post"
                     placeholderTextColor={theme.text}
                     value={field.state.value}
                     onBlur={field.handleBlur}
@@ -167,7 +168,7 @@ function SignUp() {
                         backgroundColor: theme.background,
                       },
                     ]}
-                    placeholder="Password"
+                    placeholder="Lösenord"
                     placeholderTextColor={theme.text}
                     value={field.state.value}
                     onBlur={field.handleBlur}
@@ -178,13 +179,13 @@ function SignUp() {
                       }
                     }}
                     secureTextEntry
-                    onSubmitEditing={form.handleSubmit}
+                    onSubmitEditing={submit}
                   />
                 )}
               </form.Field>
 
               <TouchableOpacity
-                onPress={form.handleSubmit}
+                onPress={submit}
                 disabled={isSubmitting}
                 style={[
                   styles.button,
@@ -197,7 +198,7 @@ function SignUp() {
                 {isSubmitting ? (
                   <ActivityIndicator size="small" color="#ffffff" />
                 ) : (
-                  <Text style={styles.buttonText}>Sign Up</Text>
+                  <Text style={styles.buttonText}>Skapa konto</Text>
                 )}
               </TouchableOpacity>
             </>

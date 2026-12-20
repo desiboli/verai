@@ -1,8 +1,8 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { expo } from "@better-auth/expo";
-import type { Database } from "../../db/src";
-import * as schema from "../../db/src/schema/auth";
 import { betterAuth } from "better-auth";
+import type { Database } from "@verai/db";
+import * as schema from "@verai/db/schema/auth";
 
 export type AuthConfig = {
   BETTER_AUTH_URL: string;
@@ -16,6 +16,8 @@ export function createAuth(
   desktopOrigins: readonly string[] = [],
 ) {
   return betterAuth({
+    logger: { disabled: true },
+    onAPIError: { throw: true },
     database: drizzleAdapter(database, {
       provider: "pg",
       schema,
