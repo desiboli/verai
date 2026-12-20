@@ -119,6 +119,36 @@
     ]
   },
   {
+    "id": "input-field",
+    "title": "Inmatningsfält in Storybook",
+    "coverage": "component",
+    "entry": "Open Components/Input in Storybook and choose Overview, Playground, Error, Read-only, Disabled or Keyboard Focus.",
+    "steps": [
+      "Compare the Overview rows Tomt, Ifyllt, Låst and Fel with the Figma component set.",
+      "Use Tab through the Overview. Each field, the Låst field included, shows the 2px Fokus line inside its edge without moving its text, and the Fel message stays.",
+      "Type into the Låst field, and use Tab past the disabled field in the Disabled story.",
+      "In Playground, type an address without @ and press Enter. The field stays unmarked, because only the form decides an error.",
+      "Read the accessibility tree for the Error story: the field is named E-post, is invalid and is described by the message, and the warning icon is hidden. In Playground, type an address without @ and check that the tree doesn't call the field invalid."
+    ],
+    "expected": "The rest states match the Figma reference. The label is associated with the field. A message passed to Field as error shows below the field with a hidden warning icon, describes the field and sets aria-invalid on an enabled field. Without a message the field is neither invalid nor described, in the DOM and in the browser's accessibility tree. Only that message marks the field: Enter, edits and the browser's own constraints never do, and Enter still submits the form. A read-only field keeps its value and stays in the Tab order, a disabled field is skipped, an InputGroupInput keeps its group's height without its own outline, shows its group's focus instead and is dimmed when disabled, and the stories pass axe.",
+    "counterexample": "A field marked invalid without a message, for example after typing or pressing Enter on an address without @, including only in the accessibility tree; a message that doesn't mark an enabled field invalid; a field inside Field that a caller's aria-invalid marks without a message; an error announced without its message or with the icon's name; a focus ring that moves the text; a read-only field that Tab skips or that accepts typing; or a disabled field that receives focus.",
+    "evidence": "Chromium story and interaction test counts, including the InputGroup characterization. A visual comparison against the Figma frame and a screen reader check remain separate. The Låst lock icon is deferred, and the disabled look is not in Figma.",
+    "sources": [
+      "packages/ui/src/components/input.tsx",
+      "packages/ui/src/components/field.tsx",
+      "packages/ui/src/internal/field-context.ts",
+      "packages/ui/src/components/input-group.tsx",
+      "apps/storybook/src/components/input.reference.ts",
+      "apps/storybook/src/components/input.measure.ts",
+      "apps/storybook/src/components/input.stories.tsx",
+      "apps/storybook/src/components/input.test.tsx",
+      "apps/storybook/src/components/input.compositions.tsx",
+      "apps/storybook/src/components/input.validity.test.tsx",
+      "apps/storybook/src/components/input-group.test.tsx",
+      "apps/storybook/src/testing/accessibility-tree.ts"
+    ]
+  },
+  {
     "id": "invoice-review",
     "title": "Hourly-rate finding and missing time report",
     "coverage": "rehearsal",

@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -13,7 +14,8 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { afterEach, expect, test } from "vite-plus/test";
-import { loadCatalog } from "../scripts/factory-catalog.ts";
+import { componentFeatureIds, loadCatalog } from "../scripts/factory-catalog.ts";
+import { storybookSuites } from "../scripts/factory-checks.ts";
 import { rehearseInvoice } from "../scripts/rehearse-invoice.ts";
 
 const scripts: Record<string, string> = JSON.parse(readFileSync("package.json", "utf8")).scripts;
@@ -305,6 +307,36 @@ test("the comment check distinguishes syntax from literals and generated files",
     expect(output).toContain(location);
   }
   expect(output).not.toContain("private detail");
+});
+
+test("frontend, figma and composition work select the verification of every Storybook component", () => {
+  const componentFeatures = loadCatalog()
+    .features.filter((feature) => feature.coverage === "component")
+    .map((feature) => feature.id);
+  expect(componentFeatures).toEqual(expect.arrayContaining(["button", "input-field"]));
+  for (const label of ["frontend", "figma", "composition"]) {
+    const plan = spawnSync(process.execPath, ["scripts/factory-plan.ts", label], {
+      encoding: "utf8",
+    });
+    expect(plan.status).toBe(0);
+    expect(JSON.parse(plan.stdout).verification.features).toEqual(
+      expect.arrayContaining(componentFeatures),
+    );
+  }
+  for (const id of componentFeatures) expect(verify(["show", id]).status).toBe(0);
+});
+
+test("every Storybook story and test file runs in the verification of a catalog component", () => {
+  expect(Object.keys(storybookSuites).sort()).toEqual([...componentFeatureIds].sort());
+  const verifiedFiles = Object.values(storybookSuites)
+    .flat()
+    .map((suite) => suite.file);
+  const storybookFiles = readdirSync("apps/storybook/src", { recursive: true })
+    .map((path) => String(path).split(sep).join("/"))
+    .filter((path) => /\.stories\.tsx?$|\.test\.tsx$/.test(path))
+    .map((path) => `src/${path}`);
+  expect(storybookFiles).toContain("src/components/input.validity.test.tsx");
+  expect(verifiedFiles).toEqual(expect.arrayContaining(storybookFiles));
 });
 
 test("auth and frontend work select the browser error paths and live guard files", () => {

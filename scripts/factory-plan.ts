@@ -1,4 +1,4 @@
-import { correctionsPath, mapPath } from "./factory-catalog.ts";
+import { componentFeatureIds, correctionsPath, mapPath } from "./factory-catalog.ts";
 
 const labels = new Set(process.argv.slice(2));
 const serverContracts = ["api", "auth", "migration"];
@@ -48,7 +48,7 @@ const verification = {
     "factory",
     ...(backend ? ["backend-health"] : []),
     ...(has("auth") ? ["auth-readiness"] : []),
-    ...(frontend ? ["button"] : []),
+    ...(frontend ? componentFeatureIds : []),
     ...(has("auth") || frontend ? ["web-auth"] : []),
     ...(has("invoice") ? ["invoice-review"] : []),
   ],
