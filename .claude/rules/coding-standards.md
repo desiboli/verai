@@ -95,7 +95,7 @@ Use these examples to see how each kind of feature fits the codebase. Fill in mi
 
 The kinds:
 
-- a factory verification driver: `scripts/factory-checks.ts`, `verifyButton` checks both stories and interaction results before reporting browser evidence
+- a factory verification driver: `scripts/factory-checks.ts`, `verifyStorybook` runs a component's `storybookSuites` entry and checks both stories and interaction results before reporting browser evidence
 - a check in `review`, with its calculation trail and unit tests: none yet
 - a term type in the `agreements` registry: none yet
 - an endpoint in `api` that calls a module's `api.py`, with its isolation tests: none yet

@@ -4,6 +4,7 @@ import {
   verifyButton,
   verifyFactory,
   verifyHealth,
+  verifyInputField,
   verifyWebAuth,
 } from "./factory-checks.ts";
 import { rehearseInvoice } from "./rehearse-invoice.ts";
@@ -14,6 +15,7 @@ const drivers = {
   "backend-health": verifyHealth,
   "web-auth": verifyWebAuth,
   button: verifyButton,
+  "input-field": verifyInputField,
 };
 
 function failure(reason: string, id?: string) {

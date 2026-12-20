@@ -142,5 +142,14 @@
     "layer": "test",
     "guard": "apps/backend/tests/test_isolation.py",
     "regression": "apps/backend/tests/test_isolation.py"
+  },
+  {
+    "id": "form-owns-field-validity",
+    "feature": "input-field",
+    "pattern": "A field can be marked invalid without the form's message, by Base UI from the browser's own constraints, by the browser in the accessibility tree, or by a call site that sets the error state without its text.",
+    "prevention": "Field takes the message as its only error input, renders it and drops Base UI's validation props at runtime, and Input ignores a caller's aria-invalid inside Field, defaults it to false, blocks Base UI's Enter validation, drops required and takes text-like types only (ADR 005).",
+    "layer": "test",
+    "guard": "packages/ui/src/components/input.tsx",
+    "regression": "apps/storybook/src/components/input.validity.test.tsx"
   }
 ]

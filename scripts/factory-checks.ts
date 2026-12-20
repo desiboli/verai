@@ -82,15 +82,33 @@ function verifyVitest(args: string[], required: { file: string; project: string 
   });
 }
 
-export function verifyButton() {
+export const storybookSuites = {
+  button: [
+    { file: "src/components/button.stories.tsx", project: "stories (chromium)" },
+    { file: "src/components/button.test.tsx", project: "interactions (chromium)" },
+  ],
+  "input-field": [
+    { file: "src/components/input.stories.tsx", project: "stories (chromium)" },
+    { file: "src/components/input.test.tsx", project: "interactions (chromium)" },
+    { file: "src/components/input.validity.test.tsx", project: "interactions (chromium)" },
+    { file: "src/components/input-group.test.tsx", project: "interactions (chromium)" },
+  ],
+};
+
+function verifyStorybook(suites: { file: string; project: string }[]) {
   return verifyVitest(
-    ["--filter", "@verai/storybook", "exec", "vitest", "run", "src/components/button"],
-    [
-      { file: "src/components/button.stories.tsx", project: "stories (chromium)" },
-      { file: "src/components/button.test.tsx", project: "interactions (chromium)" },
-    ],
+    ["--filter", "@verai/storybook", "exec", "vitest", "run", ...suites.map((suite) => suite.file)],
+    suites,
     "apps/storybook",
   );
+}
+
+export function verifyButton() {
+  return verifyStorybook(storybookSuites.button);
+}
+
+export function verifyInputField() {
+  return verifyStorybook(storybookSuites["input-field"]);
 }
 
 export function verifyAuthReadiness() {

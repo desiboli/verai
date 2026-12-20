@@ -8,10 +8,14 @@ const coverage = {
   "auth-readiness": "route",
   "web-auth": "browser",
   button: "component",
+  "input-field": "component",
   "invoice-review": "rehearsal",
 } as const;
 
 const featureId = z.enum(Object.keys(coverage) as (keyof typeof coverage)[]);
+export const componentFeatureIds = Object.entries(coverage)
+  .filter(([, kind]) => kind === "component")
+  .map(([id]) => id);
 const text = z.string().trim().min(1);
 
 function isProjectFile(path: string) {

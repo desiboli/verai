@@ -10,6 +10,7 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       "lucide-react",
+      "@verai/ui > @base-ui/react/field",
       "@verai/ui > @base-ui/react/input",
       "@verai/ui > @base-ui/react/menu",
     ],

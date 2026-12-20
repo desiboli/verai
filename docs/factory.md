@@ -2,16 +2,17 @@
 
 The [feature map](feature-map.json) describes the checks that can be run today. Each ID selects a fixed driver. The map contains no executable commands. Start with `pnpm run factory:plan` and the labels that describe the work. The plan suggests boundaries to inspect. Choose the IDs that actually cover the changed behavior.
 
-| Command from the repository root                  | Evidence and limits                                                                                                  |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `pnpm run factory:verify list`                    | Read the entire map including unsupported product paths.                                                             |
-| `pnpm run factory:verify show button`             | Inspect one entry, the counterexample and earlier corrections.                                                       |
-| `pnpm run factory:verify run backend-health`      | Exercise FastAPI in process. Verify liveness and the failure response when the synthetic database cannot be reached. |
-| `pnpm run factory:verify run auth-readiness`      | Run the Hono readiness tests including sanitized logs.                                                               |
-| `pnpm run factory:verify run button`              | Run the Button stories and interaction tests in Chromium. A reviewer still compares the UI with Figma.               |
-| `pnpm run factory:verify run factory`             | Check the map, correction records and comment policy.                                                                |
-| `pnpm run factory:verify rehearse invoice-review` | Compare a synthetic response with the three source cells and check two failure outcomes.                             |
-| `pnpm run factory:verify run invoice-review`      | Exit unsuccessfully with `unavailable` until the product can perform the review.                                     |
+| Command from the repository root                  | Evidence and limits                                                                                                                                      |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run factory:verify list`                    | Read the entire map including unsupported product paths.                                                                                                 |
+| `pnpm run factory:verify show button`             | Inspect one entry, the counterexample and earlier corrections.                                                                                           |
+| `pnpm run factory:verify run backend-health`      | Exercise FastAPI in process. Verify liveness and the failure response when the synthetic database cannot be reached.                                     |
+| `pnpm run factory:verify run auth-readiness`      | Run the Hono readiness tests including sanitized logs.                                                                                                   |
+| `pnpm run factory:verify run button`              | Run the Button stories and interaction tests in Chromium. A reviewer still compares the UI with Figma.                                                   |
+| `pnpm run factory:verify run input-field`         | Run the Input stories, the interaction and validity tests, including Chromium's accessibility tree, and the InputGroup guard. Compare the UI with Figma. |
+| `pnpm run factory:verify run factory`             | Check the map, correction records and comment policy.                                                                                                    |
+| `pnpm run factory:verify rehearse invoice-review` | Compare a synthetic response with the three source cells and check two failure outcomes.                                                                 |
+| `pnpm run factory:verify run invoice-review`      | Exit unsuccessfully with `unavailable` until the product can perform the review.                                                                         |
 
 Keep the JSON result with the criterion, command and revision. If a driver fails, run the focused test listed in the entry's sources to diagnose it locally. Restrict shared evidence to synthetic data. Missing, skipped and blocked checks leave the criterion open. The [full gate](testing-strategy.md) and independent review remain required.
 
