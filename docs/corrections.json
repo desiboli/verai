@@ -1,0 +1,146 @@
+[
+  {
+    "id": "prevent-workaround-comments",
+    "feature": "factory",
+    "pattern": "A workaround can become precedent when a comment justifies keeping it.",
+    "prevention": "Reject new source comments. Use a named regression test and record the reason for a lasting constraint in the relevant design document.",
+    "layer": "static-analysis",
+    "guard": "scripts/check-comments.ts",
+    "regression": "tests/factory-verification.test.ts"
+  },
+  {
+    "id": "require-executable-regressions",
+    "feature": "factory",
+    "pattern": "A path to an input fixture can be mistaken for an executable regression test.",
+    "prevention": "Require an existing test filename and have the reviewer run the counterexample.",
+    "layer": "static-analysis",
+    "guard": "scripts/factory-catalog.ts",
+    "regression": "tests/factory-verification.test.ts"
+  },
+  {
+    "id": "reject-linked-fixtures",
+    "feature": "factory",
+    "pattern": "A fixture can point outside the checkout even when its name looks local.",
+    "prevention": "Check every catalog and fixture at the point of use and reject symlinks and hard links.",
+    "layer": "architecture",
+    "guard": "scripts/factory-catalog.ts",
+    "regression": "tests/factory-verification.test.ts"
+  },
+  {
+    "id": "avoid-synthetic-pass",
+    "feature": "invoice-review",
+    "pattern": "A synthetic response can look like proof that an invoice ran through Verai.",
+    "prevention": "Keep rehearsal and product verification separate. A request to verify an unavailable feature must exit unsuccessfully.",
+    "layer": "types",
+    "guard": "scripts/factory-verify.ts",
+    "regression": "tests/factory-verification.test.ts"
+  },
+  {
+    "id": "exercise-real-button-states",
+    "feature": "button",
+    "pattern": "Simulating a hover or press in the overview can hide actual browser behavior.",
+    "prevention": "Exercise pointer and keyboard states with trusted browser input in the interactions project.",
+    "layer": "test",
+    "guard": "apps/storybook/vitest.config.ts",
+    "regression": "apps/storybook/src/components/button.test.tsx"
+  },
+  {
+    "id": "sanitize-auth-logs",
+    "feature": "auth-readiness",
+    "pattern": "A generic logger includes query parameters and provider exceptions.",
+    "prevention": "Log route templates and a generated ID. Test synthetic markers through the full middleware chain.",
+    "layer": "test",
+    "guard": "apps/server/src/index.ts",
+    "regression": "apps/server/src/request-logging.test.ts"
+  },
+  {
+    "id": "handle-auth-failures",
+    "feature": "web-auth",
+    "pattern": "An unobserved sign-out or navigation failure can leave misleading confirmation.",
+    "prevention": "Handle returned errors and rejected promises, then announce the outcome.",
+    "layer": "test",
+    "guard": "apps/web/src/components/user-menu.tsx",
+    "regression": "apps/web/src/components/auth.browser.tsx"
+  },
+  {
+    "id": "require-api-schemas",
+    "feature": "backend-health",
+    "pattern": "The liveness body passed while the generated response schema was empty.",
+    "prevention": "Check operation IDs and Pydantic response models against OpenAPI.",
+    "layer": "types",
+    "guard": "apps/backend/src/verai/api/health.py",
+    "regression": "apps/backend/tests/test_api_contract.py"
+  },
+  {
+    "id": "public-workspace-imports",
+    "feature": "factory",
+    "pattern": "A relative path or alias can bypass the package import rules.",
+    "prevention": "Check dependency declarations, resolved destinations and public exports.",
+    "layer": "architecture",
+    "guard": "scripts/check-workspaces.ts",
+    "regression": "tests/guardrails.test.ts"
+  },
+  {
+    "id": "check-runtime-shortcuts",
+    "feature": "factory",
+    "pattern": "Raw env, storage or HTML access and arbitrary styles bypass application boundaries.",
+    "prevention": "Inspect authored syntax and report the affected file and line.",
+    "layer": "static-analysis",
+    "guard": "scripts/runtime-rules.ts",
+    "regression": "tests/guardrails.test.ts"
+  },
+  {
+    "id": "reject-schema-drift",
+    "feature": "factory",
+    "pattern": "Hand-edited generated auth tables can diverge from the configured provider.",
+    "prevention": "Regenerate with synthetic settings and compare without rewriting the checkout.",
+    "layer": "workflow",
+    "guard": "scripts/auth-schema.ts",
+    "regression": "tests/auth-schema.test.ts"
+  },
+  {
+    "id": "require-complete-browser-suites",
+    "feature": "factory",
+    "pattern": "A browser project can disappear or report skipped cases while a build succeeds.",
+    "prevention": "Require every expected project and every test to pass in the full run.",
+    "layer": "test",
+    "guard": "scripts/suite-reporter.ts",
+    "regression": "tests/suite-policy.test.ts"
+  },
+  {
+    "id": "require-complete-pytest",
+    "feature": "factory",
+    "pattern": "A skipped or expected failure can leave pytest green.",
+    "prevention": "Check outcomes during the full backend run.",
+    "layer": "test",
+    "guard": "apps/backend/tests/conftest.py",
+    "regression": "apps/backend/tests/test_suite_policy.py"
+  },
+  {
+    "id": "check-python-boundaries",
+    "feature": "factory",
+    "pattern": "Imports can respect layer direction but reach another domain module’s implementation.",
+    "prevention": "Check public interfaces, provider adapters and document processing dependencies.",
+    "layer": "architecture",
+    "guard": "apps/backend/tests/test_module_boundaries.py",
+    "regression": "apps/backend/tests/test_module_boundaries.py"
+  },
+  {
+    "id": "reject-unhandled-work",
+    "feature": "factory",
+    "pattern": "A discarded promise or an empty catch can hide failed work.",
+    "prevention": "Require typed linting and reject void-only suppressions and empty handlers.",
+    "layer": "static-analysis",
+    "guard": "vite.config.ts",
+    "regression": "tests/vite-guardrails.test.ts"
+  },
+  {
+    "id": "require-tenant-cases",
+    "feature": "backend-health",
+    "pattern": "A new tenant route can pass functional tests without proving access boundaries.",
+    "prevention": "Match tenant routes to executable isolation cases with a dedicated database and separate actors.",
+    "layer": "test",
+    "guard": "apps/backend/tests/test_isolation.py",
+    "regression": "apps/backend/tests/test_isolation.py"
+  }
+]

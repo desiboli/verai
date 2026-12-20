@@ -1,52 +1,65 @@
-# verai
+# Verai
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Router, Hono, and more.
+Verai helps reviewers compare inbound construction invoices with agreements and supporting documents. This repository still contains the Better-T-Stack scaffold. See [product scope](docs/product.md), [what exists today](docs/architecture.md#status) and [agent instructions](AGENTS.md).
 
-## Features
+## First local check
 
-- **TypeScript** - For type safety and improved developer experience
-- **TanStack Router** - File-based routing with full type safety
-- **React Native** - Build mobile apps using React
-- **Expo** - Tools for React Native development
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Hono** - Lightweight, performant server framework
-- **Bun** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **PostgreSQL** - Database engine
-- **Authentication** - Better-Auth
-- **Vite+** - Unified Vite toolchain, workspace task runner, linting, and formatting
-
-## Getting Started
-
-First, install the dependencies:
+Use Node 24, pnpm 12.29.0 (pinned in `package.json`) and uv with Python 3.12. Run from the repository root on macOS or Linux. The checks use synthetic data and do not require a live database or model credentials.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
+pnpm --filter @verai/storybook exec playwright install --only-shell chromium  # once, for the Storybook tests
+VITE_SERVER_URL=http://localhost:3000 pnpm run quality
 ```
 
-## Database Setup
+The public URL supplies the web build when no local configuration exists. [Quality](.github/workflows/quality.yml) runs the same command on pull requests, merge groups and pushes to main. It checks formatting, lint, types, unit tests, Storybook component tests in headless Chromium, Python imports and builds, including the static Storybook. See [test selection](docs/testing-strategy.md) for what still needs separate evidence.
 
-This project uses PostgreSQL with Drizzle ORM.
+## Working with AI
 
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
+Open the root in Claude Code. Check `/agents`, `/skills` and `/hooks` after reviewing the project configuration. Other tools can follow the same Markdown through [AGENTS.md](AGENTS.md). Use one entry point for a task.
 
-3. Apply the schema to your database:
+| Start with                             | Outcome                                                                           |
+| -------------------------------------- | --------------------------------------------------------------------------------- |
+| `/implement-feature --demo`            | Rehearse locally on a synthetic missing time report without changing product code |
+| `/fab-spec <idea>`                     | Draft measurable criteria in [docs/specs](docs/specs/)                            |
+| `/fab-linear <spec> local draft only`  | Prepare small VER issues with stable keys and dependencies                        |
+| `/fab-implement <approved local spec>` | Work one behavior at a time with RED, GREEN and refactoring evidence              |
+| `/verify-verai <feature ID>`           | Reproduce an observable result and report the limits of the evidence              |
+| `/fab-ui <frame and task>`             | Map the approved frame to components and compare the rendered result              |
+| `/fab-pr`                              | Review the diff and prepare [PR text](.github/pull_request_template.md)           |
+| `/implement-feature VER-123 --local`   | Replace the example ID with a real ticket for the full local workflow             |
+
+Preview roles without an AI call with `pnpm run factory:plan api figma`. [CLAUDE.md](CLAUDE.md) lists all labels. The coordinator delegates work and verifies the handoffs. Publication needs an explicit request. No background job watches Linear. Check access to Linear team VER, the approved Figma node and GitHub separately before relying on live integrations. Keep credentials outside the repo.
+
+The [factory guide](docs/factory.md) explains the feature map, correction records and comment policy. Try `pnpm run factory:verify show backend-health` and `pnpm run factory:verify run backend-health` for a real API check. Use `pnpm run factory:verify rehearse invoice-review` for synthetic evidence only. `pnpm run factory:check` validates the records and scans authored sources for comments as part of the shared gate. See the [engineering notes](docs/engineering-notes.md) for implementation rationale.
+
+Claude's [file hooks](.claude/hooks/files.ts) guard direct file operations and format the edited file. They deny hard-linked files, which can include files in package caches. Edits to checks or common suppressions prompt for review. Hooks cannot isolate shell commands or external tools. The delivery guard applies to competing Skill calls when the feature workflow is active.
+
+To opt in to local agent timing, create an empty `.claude/agent-activity.log` with `touch .claude/agent-activity.log`. It records only timestamps, event names, roles and agent IDs. Keep this ignored log local.
+
+After the workflow first runs on GitHub, require the `verify` job from `Quality` in the main branch rules and configure the intended independent approval policy. A passing job alone cannot establish that the criteria or design were correct.
+
+## Running the apps
+
+Use Bun for the auth service and configure local development with synthetic data following the committed app schemas. Use a disposable Postgres database for auth development. Agents must ask before applying migrations or pushing a schema. See [database rules](.claude/rules/database.md).
+
+`pnpm run dev` starts all apps. The [web app](http://localhost:3001) uses the [auth service](http://localhost:3000). The [FastAPI backend](apps/backend/README.md) runs on port 8000. Expo is outside the MVP.
+
+## Storybook
+
+Storybook in `apps/storybook` is where the shared components in `packages/ui` are built and documented against Figma. It needs no auth service, backend or database, and `pnpm run dev` does not start it.
 
 ```bash
-pnpm run db:push
+pnpm run storybook        # http://localhost:6006
+pnpm run build:storybook  # static site in apps/storybook/storybook-static
+pnpm run test:storybook   # every story as a browser test with axe, also part of quality
 ```
 
-Then, run the development server:
+- A component lives in `packages/ui/src/components/<name>.tsx`.
+- Its stories live in `apps/storybook/src/components/<name>.stories.tsx`, next to `<name>.reference.ts` with the Figma node and the measured values. Stories import the component through `@verai/ui/components/<name>`, like the web app.
+- Tokens are the CSS variables in `packages/ui/src/styles/globals.css`, named as the Figma variables.
 
-```bash
-pnpm run dev
-```
-
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-From `apps/native`, run the `ios` script for iOS or the `android` script for Android to build and launch the app. See [Expo development builds](https://docs.expo.dev/develop/development-builds/introduction/) for device setup.
-The API is running at [http://localhost:3000](http://localhost:3000).
+[docs/design-system.md](docs/design-system.md) describes how to add the next Figma component, map its tokens and check that the render matches Figma. The Button stories are the example.
 
 ## UI Customization
 
@@ -61,7 +74,7 @@ React web apps in this stack share shadcn/ui primitives through `packages/ui`.
 Run this from the project root to add more primitives to the shared UI package:
 
 ```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
+pnpm dlx shadcn@latest add accordion -c packages/ui
 ```
 
 Import shared components like this:
@@ -112,7 +125,9 @@ verai/
 ├── apps/
 │   ├── web/         # Frontend application (React + TanStack Router)
 │   ├── native/      # Mobile application (React Native, Expo)
-│   └── server/      # Backend API (Hono)
+│   ├── server/      # Auth service (Hono)
+│   ├── backend/     # Domain API (FastAPI)
+│   └── storybook/   # Component workshop for packages/ui (Storybook)
 ├── packages/
 │   ├── ui/          # Shared shadcn/ui components and styles
 │   ├── auth/        # Authentication configuration & logic
@@ -124,11 +139,14 @@ verai/
 - `pnpm run dev`: Start all applications in development mode
 - `pnpm run build`: Build all applications
 - `pnpm run dev:web`: Start only the web application
+- `pnpm run storybook`: Start Storybook at http://localhost:6006
+- `pnpm run build:storybook`: Build the static Storybook
+- `pnpm run test:storybook`: Run every story as a browser test with accessibility checks
 - `pnpm run dev:server`: Start only the server
 - `pnpm run check-types`: Check TypeScript types across all apps
 - `pnpm run dev:native`: Start the React Native/Expo development server
 - `pnpm run db:push`: Push schema changes to database
-- `pnpm run db:generate`: Generate database client/types
+- `pnpm run db:generate`: Generate SQL migrations for the auth schema
 - `pnpm run db:migrate`: Run database migrations
 - `pnpm run db:studio`: Open database studio UI
 - `pnpm run check`: Run Vite+ format/lint checks and workspace TypeScript checks

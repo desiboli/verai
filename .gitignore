@@ -7,6 +7,8 @@ node_modules
 dist
 build
 *.tsbuildinfo
+storybook-static
+.vitest
 
 # Generated files
 apps/web/src/routeTree.gen.ts
@@ -16,6 +18,14 @@ local.db-*
 # Environment variables
 .env
 .env*.local
+.env.*
+!.env.schema
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
 
 # IDEs and editors
 .vscode/*
@@ -50,6 +60,16 @@ lerna-debug.log*
 # Testing
 coverage
 .nyc_output
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.import_linter_cache/
+
+# Claude Code: personal, not shared
+CLAUDE.local.md
+.claude/settings.local.json
 
 # Misc
 *.tgz

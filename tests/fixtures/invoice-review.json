@@ -1,0 +1,25 @@
+{
+  "finding": {
+    "status": "finding",
+    "amount": "157.50",
+    "currency": "SEK",
+    "trail": {
+      "chargedHourlyRate": "650.00",
+      "agreedHourlyRate": "605.00",
+      "hours": "3.50"
+    },
+    "locations": {
+      "chargedHourlyRate": "invoice:B2",
+      "agreedHourlyRate": "agreement:B2",
+      "hours": "report:B2"
+    }
+  },
+  "missing": {
+    "status": "not_reviewed_missing",
+    "amount": null
+  },
+  "unreliable": {
+    "status": "not_reviewed_unreliable",
+    "amount": null
+  }
+}

@@ -1,0 +1,139 @@
+[
+  {
+    "id": "factory",
+    "title": "Factory checks",
+    "coverage": "tooling",
+    "entry": "From the repository root, preview roles with pnpm run factory:plan and the relevant labels.",
+    "steps": [
+      "Look up the selected features and prior corrections.",
+      "Run pnpm run factory:check on the working tree.",
+      "Run pnpm run quality for schema regeneration, type-aware lint, full test outcomes and builds."
+    ],
+    "expected": "The feature map and corrections resolve. Comments, unsafe rendering, unmanaged configuration and invalid workspace imports fail the gate.",
+    "counterexample": "A hidden database re-export, direct environment read, hardcoded color, source comment or missing regression file fails the gate.",
+    "evidence": "Catalog, source comments and workspace checks. Schema regeneration and suite completeness run separately in quality.",
+    "sources": [
+      "scripts/factory-plan.ts",
+      "scripts/factory-verify.ts",
+      "scripts/factory-catalog.ts",
+      "scripts/check-comments.ts",
+      "tests/factory-verification.test.ts",
+      ".claude/skills/verify-verai/SKILL.md",
+      "scripts/check-workspaces.ts",
+      "scripts/project-files.ts",
+      "scripts/runtime-rules.ts",
+      "scripts/check-suites.ts",
+      "scripts/suite-reporter.ts",
+      "scripts/auth-schema.ts",
+      "tests/guardrails.test.ts",
+      "tests/suite-policy.test.ts",
+      "tests/auth-schema.test.ts",
+      "apps/backend/tests/test_module_boundaries.py",
+      "apps/backend/tests/test_suite_policy.py",
+      "tests/vite-guardrails.test.ts",
+      "vite.config.ts"
+    ]
+  },
+  {
+    "id": "backend-health",
+    "title": "API liveness and unavailable database",
+    "coverage": "api",
+    "entry": "FastAPI GET /health and GET /health/ready through the in-process test client.",
+    "steps": [
+      "Request liveness without connecting to a database.",
+      "Use the synthetic unreachable database fixture and request both endpoints.",
+      "Inspect response models, required status fields and operation IDs in the generated OpenAPI."
+    ],
+    "expected": "Liveness returns 200 with only the service status. Readiness reports 503 and database_unavailable. Both success schemas describe a typed status and operation IDs equal the handler names.",
+    "counterexample": "A database outage brings down liveness or returns ready.",
+    "evidence": "Named pytest cases and OpenAPI assertions. A healthy database and project access are outside this check.",
+    "sources": [
+      "apps/backend/src/verai/api/main.py",
+      "apps/backend/src/verai/api/health.py",
+      "apps/backend/tests/test_health.py",
+      "apps/backend/tests/test_readiness.py",
+      "apps/backend/tests/test_api_contract.py",
+      "apps/backend/tests/test_isolation.py",
+      "apps/backend/tests/postgres_isolation.py"
+    ]
+  },
+  {
+    "id": "auth-readiness",
+    "title": "Auth readiness and safe request logs",
+    "coverage": "route",
+    "entry": "In-process Hono app with synthetic request markers and a separately tested database outage.",
+    "steps": [
+      "Request readiness on the service router.",
+      "Inspect the problem response and captured log fields.",
+      "Exercise success, unknown routes, provider failures and exceptions through the logging middleware."
+    ],
+    "expected": "Readiness returns a 503 problem with database_unavailable. Request logs contain only safe metadata. Unexpected auth errors return a sanitized problem.",
+    "counterexample": "A query, cookie, request path, exception or connection detail appears in the response or logs.",
+    "evidence": "Route, application middleware and synthetic Better Auth endpoint tests. No live credentials or database are used.",
+    "sources": [
+      "apps/server/src/readiness.ts",
+      "apps/server/src/readiness.test.ts",
+      "apps/server/src/index.ts",
+      "packages/auth/src/index.ts",
+      "apps/server/src/request-logging.test.ts"
+    ]
+  },
+  {
+    "id": "web-auth",
+    "title": "Web authentication failure handling",
+    "coverage": "browser",
+    "entry": "pnpm run test:web in headless Chromium.",
+    "steps": [
+      "Submit sign-in, sign-up and sign-out against synthetic failure responses.",
+      "Reject navigation after successful authentication."
+    ],
+    "expected": "Each failure is visible in Swedish. Failed requests stay on the current screen without exposing server details.",
+    "counterexample": "A rejected sign-out promise escapes or a redirect failure leaves a success toast.",
+    "evidence": "Browser tests use synthetic HTTP responses and a controlled router. They do not authenticate with a provider.",
+    "sources": [
+      "apps/web/src/components/auth.browser.tsx",
+      "apps/web/src/components/sign-in-form.tsx",
+      "apps/web/src/components/sign-up-form.tsx",
+      "apps/web/src/components/user-menu.tsx",
+      "apps/web/vitest.browser.config.ts"
+    ]
+  },
+  {
+    "id": "button",
+    "title": "Knapp in Storybook",
+    "coverage": "component",
+    "entry": "Open Components/Button in Storybook and choose Overview, Disabled or Keyboard Focus.",
+    "steps": [
+      "Use Tab across enabled buttons and check the focus ring.",
+      "Hover and press the buttons, by mouse and by holding Space. Try the disabled controls.",
+      "Press a button that opens a popup, such as the theme toggle in the web app. It must not move."
+    ],
+    "expected": "The measured states match the Figma reference. Hover shows the pointer, and a press moves the button 1px down with a short transition, or at once with reduced motion, except on a button that opens a popup. Disabled controls skip focus and the stories pass axe.",
+    "counterexample": "A pressed button stays in place or jumps without transition while reduced motion is off, a popup trigger moves when pressed, or a disabled button receives focus.",
+    "evidence": "Chromium story and interaction test counts. A visual comparison against the approved frame remains separate. The pointer and the press shift are not in Figma.",
+    "sources": [
+      "packages/ui/src/components/button.tsx",
+      "apps/storybook/src/components/button.reference.ts",
+      "apps/storybook/src/components/button.stories.tsx",
+      "apps/storybook/src/components/button.test.tsx"
+    ]
+  },
+  {
+    "id": "invoice-review",
+    "title": "Hourly-rate finding and missing time report",
+    "coverage": "rehearsal",
+    "entry": "Synthetic contract only. The product has no invoice review entry point yet.",
+    "steps": [
+      "Rehearse the overcharge with a synthetic invoice, agreement and time report.",
+      "Compare the amount, trail and source cells. Check separate missing and unreliable reports."
+    ],
+    "expected": "The rate difference for 3.50 hours gives SEK 157.50. Both incomplete cases preserve their reason and have no amount.",
+    "counterexample": "Reject a wrong source cell, a different amount or a pass without a reliable report.",
+    "evidence": "Only the synthetic response contract is exercised. Product execution, parsing real documents and viewer highlights remain unverified.",
+    "sources": [
+      "tests/fixtures/invoice-review.json",
+      "scripts/rehearse-invoice.ts",
+      "tests/factory-verification.test.ts"
+    ]
+  }
+]
