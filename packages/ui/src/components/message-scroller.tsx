@@ -6,10 +6,10 @@ import {
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
 } from "@shadcn/react/message-scroller";
-import { Button } from "@verai/ui/components/button";
-import { cn } from "@verai/ui/lib/utils";
 import { ArrowDownIcon } from "lucide-react";
 import * as React from "react";
+import { Button } from "@verai/ui/components/button";
+import { cn } from "@verai/ui/lib/utils";
 
 function MessageScrollerProvider(
   props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,
