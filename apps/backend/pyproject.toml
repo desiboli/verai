@@ -3,21 +3,19 @@ name = "verai"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "desiboli", email = "adam.benals@gmail.com" }
-]
+authors = [{ name = "desiboli", email = "adam.benals@gmail.com" }]
 requires-python = ">=3.12"
 dependencies = [
-    "alembic>=1.20.1",
-    "asyncpg>=0.32.0",
-    "fastapi>=0.168.3",
-    "httpx>=0.29.0",
-    "pydantic-settings>=2.16.4",
-    "pyjwt[crypto]>=2.15.1",
-    "scalar-fastapi>=1.14.1",
-    "sqlalchemy[asyncio]>=2.1.10",
-    "structlog>=26.1.0",
-    "uvicorn[standard]>=0.58.0",
+  "alembic>=1.20.1",
+  "asyncpg>=0.32.0",
+  "fastapi>=0.168.3",
+  "httpx>=0.29.0",
+  "pydantic-settings>=2.16.4",
+  "pyjwt[crypto]>=2.15.1",
+  "scalar-fastapi>=1.14.1",
+  "sqlalchemy[asyncio]>=2.1.10",
+  "structlog>=26.1.0",
+  "uvicorn[standard]>=0.58.0",
 ]
 
 [project.scripts]
@@ -29,10 +27,58 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "import-linter>=2.18",
-    "pyright>=1.1.414",
-    "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
-    "pytest-cov>=7.1.0",
-    "ruff>=0.17.8",
+  "import-linter>=2.18",
+  "pyright>=1.1.414",
+  "pytest>=9.2.0",
+  "pytest-asyncio>=1.5.0",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.17.8",
 ]
+
+[tool.ruff.lint]
+extend-select = [
+  "B",
+  "BLE001",
+  "S110",
+  "S112",
+  "TRY203",
+  "RUF006",
+  "ASYNC",
+  "UP",
+  "SIM",
+  "I",
+  "N",
+  "PT",
+  "ANN001",
+  "ANN002",
+  "ANN003",
+  "ANN201",
+  "ANN202",
+  "ANN204",
+  "ANN205",
+  "ANN206",
+]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.importlinter]
+root_package = "verai"
+
+[[tool.importlinter.contracts]]
+name = "Keep transport above the domain and core independent"
+type = "layers"
+containers = ["verai"]
+exhaustive = true
+layers = [
+  "api | (workflows)",
+  "(identity) : (projects) : (agreements) : (ledger) : (refdata) : (documents) : (extraction) : (review) : (outcomes) : (reporting) : (audit)",
+  "(docengine) | (ai)",
+  "core",
+]
+
+[[tool.importlinter.contracts]]
+name = "No cycles between Verai modules"
+type = "acyclic_siblings"
+ancestors = ["verai"]
+depth = 1

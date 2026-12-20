@@ -1,5 +1,5 @@
 import { Button, Column, Host, Text as ExpoUIText } from "@expo/ui";
-import { View, ScrollView, StyleSheet } from "react-native";
+import { Alert, View, ScrollView, StyleSheet } from "react-native";
 
 import { Container } from "@/components/container";
 import { SignIn } from "@/components/sign-in";
@@ -7,6 +7,10 @@ import { SignUp } from "@/components/sign-up";
 import { authClient } from "@/lib/auth-client";
 import { NAV_THEME } from "@/lib/constants";
 import { useColorScheme } from "@/lib/use-color-scheme";
+
+function reportSignOutFailure() {
+  Alert.alert("Det gick inte att logga ut", "Försök igen.");
+}
 
 export default function Home() {
   const { colorScheme } = useColorScheme();
@@ -49,10 +53,15 @@ export default function Home() {
               </Host>
               <Host matchContents={{ vertical: true }}>
                 <Button
-                  label="Sign Out"
+                  label="Logga ut"
                   variant="outlined"
                   onPress={() => {
-                    authClient.signOut();
+                    authClient
+                      .signOut()
+                      .then(({ error }) => {
+                        if (error) reportSignOutFailure();
+                      })
+                      .catch(reportSignOutFailure);
                   }}
                 />
               </Host>

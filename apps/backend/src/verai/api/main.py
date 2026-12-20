@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.routing import APIRoute
 from scalar_fastapi import add_scalar_reference
 
 from verai.api.health import router as health_router
@@ -11,7 +12,6 @@ from verai.core.database import create_database_engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # Settings load here, never at import, so importing the app needs no env.
     settings = load_settings()
     database_engine = create_database_engine(settings.database_url)
     app.state.database_engine = database_engine
@@ -21,13 +21,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await database_engine.dispose()
 
 
-app = FastAPI(title="Verai API", lifespan=lifespan)
+def operation_id(route: APIRoute) -> str:
+    return route.endpoint.__name__
+
+
+app = FastAPI(
+    title="Verai API", lifespan=lifespan, generate_unique_id_function=operation_id
+)
 
 add_scalar_reference(app)
 
 app.include_router(health_router)
-
-
-@app.get("/health")
-async def health():
-    return {"status": "ok"}

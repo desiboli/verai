@@ -12,6 +12,10 @@ PROBLEM_JSON_MEDIA_TYPE = "application/problem+json"
 router = APIRouter()
 
 
+class LivenessStatus(BaseModel):
+    status: Literal["ok"]
+
+
 class ReadinessStatus(BaseModel):
     status: Literal["ready"]
 
@@ -35,6 +39,11 @@ DATABASE_UNAVAILABLE_PROBLEM = ProblemDetails(
 
 def get_database_engine(request: Request) -> AsyncEngine:
     return request.app.state.database_engine
+
+
+@router.get("/health", response_model=LivenessStatus)
+async def health() -> LivenessStatus:
+    return LivenessStatus(status="ok")
 
 
 @router.get(

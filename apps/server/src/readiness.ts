@@ -1,5 +1,5 @@
-import { type Database, isDatabaseReachable } from "@verai/db";
 import { Hono } from "hono";
+import { type Database, isDatabaseReachable } from "@verai/db";
 
 const DATABASE_UNAVAILABLE_PROBLEM = {
   type: "about:blank",

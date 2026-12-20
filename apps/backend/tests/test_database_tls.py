@@ -34,21 +34,15 @@ from fastapi.testclient import TestClient
 
 from verai.api.main import app
 
-# The 8-byte SSLRequest: its length, then the code 80877103.
 SSL_REQUEST = struct.pack("!ii", 8, 80877103)
 TLS_NOT_SUPPORTED = b"N"
 TLS_SUPPORTED = b"S"
 
-# Well below the readiness timeout, so a client that waits for an answer after a
-# StartupMessage is disconnected before readiness gives up.
 LISTENER_READ_TIMEOUT_SECONDS = 0.5
 RECEIVE_CHUNK_BYTES = 4096
 
-# Synthetic. The user name and password must reach only a verified server over TLS.
 CREDENTIALS = (b"verai", b"not-a-secret")
 
-# asyncpg reads the PG variables and OpenSSL the SSL_CERT ones, so the shell could
-# otherwise choose the TLS mode or what is trusted.
 TLS_ENVIRONMENT_VARIABLES = (
     "PGSSLMODE",
     "PGSSLNEGOTIATION",
@@ -57,11 +51,9 @@ TLS_ENVIRONMENT_VARIABLES = (
     "SSL_CERT_DIR",
 )
 
-# Fixed, so the certificate is valid whenever the test runs without reading a clock.
 CERTIFICATE_VALID_FROM = datetime(2000, 1, 1, tzinfo=UTC)
 CERTIFICATE_VALID_UNTIL = datetime(2100, 1, 1, tzinfo=UTC)
 
-# Synthetic and never resolvable: RFC 6761 reserves `.invalid`.
 UNREACHABLE_DATABASE_URL = "postgresql://verai:not-a-secret@unreachable.invalid/verai"
 CONNECTION_DETAILS = ("unreachable.invalid", "not-a-secret", "verai:", "postgresql://")
 
@@ -133,7 +125,6 @@ def record_client(
     try:
         tls_client = server_tls_context.wrap_socket(client, server_side=True)
     except (ssl.SSLError, ConnectionResetError):
-        # Expected from a client that verifies the certificate: it aborts the handshake.
         return RecordedConnection(asked_for_tls=True, handshake_failed=True)
     with tls_client:
         sent_inside_tls = receive_until_closed_or_quiet(tls_client)
@@ -158,7 +149,6 @@ def receive_until_closed_or_quiet(client: socket.socket) -> bytes:
 
 
 def receive_chunk(client: socket.socket, size_bytes: int) -> bytes:
-    # A quiet or reset client has nothing more to send, so it reads as the end.
     try:
         return client.recv(size_bytes)
     except (TimeoutError, ConnectionResetError):
@@ -232,7 +222,6 @@ def untrusted_tls_listener(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> Iterator[PostgresStandIn]:
     remove_tls_environment(monkeypatch)
-    # tmp_path lies outside the repo, so the synthetic key is never committed.
     certificate_path, private_key_path = write_self_signed_certificate(tmp_path)
     server_tls_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     server_tls_context.load_cert_chain(certificate_path, private_key_path)
@@ -249,7 +238,6 @@ def get_readiness_through_listener(
     )
     with TestClient(app) as client:
         response = client.get("/health/ready")
-    # The engine is disposed by now. Stopping waits until each connection is recorded.
     listener.stop()
     return response
 
@@ -257,7 +245,6 @@ def get_readiness_through_listener(
 def assert_client_reached_listener_and_asked_for_tls(
     connections: list[RecordedConnection],
 ) -> None:
-    # Without a connection the test would pass vacuously, for example on a wrong port.
     assert connections, "the client never reached the listener"
     assert all(connection.asked_for_tls for connection in connections)
 
@@ -316,7 +303,6 @@ def test_readiness_rejects_a_server_certificate_it_cannot_verify(
 
 def get_startup_error(monkeypatch: pytest.MonkeyPatch, query: str) -> ValueError:
     monkeypatch.setenv("DATABASE_URL", f"{UNREACHABLE_DATABASE_URL}{query}")
-    # The message names the parameter, so an unrelated ValueError can't pass.
     with pytest.raises(ValueError, match="sslmode") as startup_error, TestClient(app):
         pass
     return startup_error.value

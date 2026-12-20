@@ -1,5 +1,5 @@
-import { cn } from "@verai/ui/lib/utils";
 import * as React from "react";
+import { cn } from "@verai/ui/lib/utils";
 
 function MessageGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (

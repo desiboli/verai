@@ -1,3 +1,4 @@
+import { Moon, Sun } from "lucide-react";
 import { Button } from "@verai/ui/components/button";
 import {
   DropdownMenu,
@@ -5,7 +6,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@verai/ui/components/dropdown-menu";
-import { Moon, Sun } from "lucide-react";
 
 import { useTheme } from "@/components/theme-provider";
 
