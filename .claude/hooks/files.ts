@@ -2,6 +2,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 
+import { reviewReason } from "./review.ts";
+
 const root = resolve(import.meta.dirname, "../..");
 
 function decide(permissionDecision: "deny" | "ask", permissionDecisionReason: string) {
@@ -38,29 +40,6 @@ function generated(path: string) {
   return /(^|\/)(src\/env\.ts|routetree\.gen\.ts|packages\/db\/src\/schema\/auth\.ts)$/.test(path);
 }
 
-function qualityControl(path: string) {
-  return (
-    /^(scripts\/|docs\/(?:feature-map|corrections)\.json$)/.test(path) ||
-    /^(\.github\/workflows\/|\.claude\/|AGENTS\.md$|CLAUDE\.md$|docs\/definition-of-)/.test(path) ||
-    /^(tsconfig(\..+)?\.json|pyproject\.toml|package\.json|\.env\.schema|(vite|vitest|playwright)\.config\..+)$/.test(
-      basename(path),
-    )
-  );
-}
-
-function suppressesCheck(path: string, change: unknown) {
-  if (typeof change !== "string") return false;
-  if (path.endsWith(".py")) {
-    return /\bpytest\.(mark\.)?(skip(if)?|xfail)\b|#\s*(noqa|type:\s*ignore|pyright:\s*ignore)/.test(
-      change,
-    );
-  }
-  return (
-    /\.[cm]?[tj]sx?$/.test(path) &&
-    /\b(test|describe|it)\.(skip|only)\b|@ts-(ignore|nocheck)|oxlint-disable/.test(change)
-  );
-}
-
 function formatFile(target: string) {
   if (/[*?{}[\]]/.test(target)) return;
   const result = spawnSync("sh", [".claude/hooks/format.sh", target], {
@@ -71,7 +50,7 @@ function formatFile(target: string) {
     console.log(JSON.stringify({ systemMessage: "Formatting failed. Run the project checks." }));
 }
 
-function checkFile() {
+async function checkFile() {
   const event = JSON.parse(readFileSync(0, "utf8"));
   const file = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
   if (typeof file !== "string" || !file) throw new Error("Missing file path");
@@ -81,34 +60,39 @@ function checkFile() {
   const before = event.hook_event_name === "PreToolUse";
 
   if ([requested, target].some((name) => sensitive(name.toLowerCase()))) {
-    if (before) decide("deny", "Keep secrets outside agent context. Use the committed schema.");
+    if (before)
+      decide("deny", "Agenten får inte läsa eller ändra hemligheter. Använd projektets schema.");
     return;
   }
   const fileInfo = lstatSync(target, { throwIfNoEntry: false });
   if (fileInfo?.isFile() && fileInfo.nlink > 1) {
-    if (before) decide("deny", "Cannot verify the other names of a hard-linked file.");
+    if (before) decide("deny", "Det går inte att verifiera alla namn på en hårdlänkad fil.");
     return;
   }
   if (event.tool_name === "Read") return;
   if (!target.startsWith(root + sep) || requested !== target || (fileInfo && !fileInfo.isFile())) {
-    if (before) decide("deny", "Edit a regular project path directly.");
+    if (before) decide("deny", "Redigera en vanlig fil direkt i projektet.");
     return;
   }
   if (generated(path.toLowerCase())) {
-    if (before) decide("deny", "Run the generator documented in AGENTS.md.");
+    if (before) decide("deny", "Filen är genererad. Använd kommandot i AGENTS.md.");
     return;
   }
   if (before) {
-    const change = event.tool_input.new_string ?? event.tool_input.content;
-    if (qualityControl(path) || suppressesCheck(path, change))
-      decide("ask", "Review the effect on project instructions, permissions and checks.");
+    const reason = await reviewReason(
+      path.toLowerCase(),
+      target,
+      event.tool_name,
+      event.tool_input,
+    );
+    if (reason) decide("ask", reason);
     return;
   }
   if (event.hook_event_name === "PostToolUse" && fileInfo) formatFile(target);
 }
 
 try {
-  checkFile();
+  await checkFile();
 } catch {
-  decide("deny", "Could not verify the file path.");
+  decide("deny", "Det gick inte att verifiera filsökvägen.");
 }

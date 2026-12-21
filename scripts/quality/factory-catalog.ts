@@ -2,24 +2,8 @@ import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
 
-const coverage = {
-  factory: "tooling",
-  "backend-health": "api",
-  "auth-readiness": "route",
-  "web-auth": "browser",
-  "example-panel": "browser",
-  button: "component",
-  "sign-in-button": "component",
-  "input-field": "component",
-  typography: "component",
-  logo: "component",
-  "invoice-review": "rehearsal",
-} as const;
+import { featureId, fixedChecks, registry, suitesPath, uniqueIds } from "./feature-suites.ts";
 
-const featureId = z.enum(Object.keys(coverage) as (keyof typeof coverage)[]);
-export const componentFeatureIds = Object.entries(coverage)
-  .filter(([, kind]) => kind === "component")
-  .map(([id]) => id);
 const text = z.string().trim().min(1);
 
 function isProjectFile(path: string) {
@@ -35,19 +19,17 @@ function isProjectFile(path: string) {
 }
 
 const file = text.refine(isProjectFile);
-const feature = z
-  .strictObject({
-    id: featureId,
-    title: text,
-    coverage: text,
-    entry: text,
-    steps: z.array(text).min(1),
-    expected: text,
-    counterexample: text,
-    evidence: text,
-    sources: z.array(file).min(1),
-  })
-  .refine((entry) => coverage[entry.id] === entry.coverage);
+const feature = z.strictObject({
+  id: featureId,
+  title: text,
+  coverage: text,
+  entry: text,
+  steps: z.array(text).min(1),
+  expected: text,
+  counterexample: text,
+  evidence: text,
+  sources: z.array(file).min(1),
+});
 
 const correction = z.strictObject({
   id: text.regex(/^[a-z][a-z0-9-]*$/),
@@ -60,10 +42,6 @@ const correction = z.strictObject({
     /(?:\.test\.[cm]?[jt]sx?|\.browser\.tsx|\/test_[^/]+\.py)$/.test(path),
   ),
 });
-
-function uniqueIds(entries: { id: string }[]) {
-  return new Set(entries.map((entry) => entry.id)).size === entries.length;
-}
 
 export function readDocument(path: string): unknown {
   if (!isProjectFile(path)) throw new Error("Missing or linked factory document");
@@ -78,15 +56,27 @@ export const correctionsPath = "docs/corrections.json";
 export const mapPath = "docs/feature-map.json";
 
 export function loadCatalog() {
+  const suites = registry.parse(readDocument(suitesPath));
+  const coverage = new Map(fixedChecks);
+  for (const suite of suites) coverage.set(suite.id, suite.coverage);
   const features = z
     .array(feature)
-    .length(featureId.options.length)
+    .length(coverage.size)
     .refine(uniqueIds)
     .parse(readDocument(mapPath));
+  for (const entry of features) {
+    if (coverage.get(entry.id) !== entry.coverage) throw new Error("Unregistered feature");
+  }
+  for (const { id, tests } of suites) {
+    const entry = features.find((feature) => feature.id === id);
+    if (!entry || !tests.every((file) => entry.sources.includes(file)))
+      throw new Error("Unlisted test file");
+  }
   const corrections = z
     .array(correction)
     .min(1)
     .refine(uniqueIds)
+    .refine((entries) => entries.every((entry) => coverage.has(entry.feature)))
     .parse(readDocument(correctionsPath));
-  return { features, corrections };
+  return { features, corrections, suites };
 }

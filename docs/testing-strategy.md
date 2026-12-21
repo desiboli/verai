@@ -1,5 +1,7 @@
 # Choosing a test
 
+Select the [workflow by risk](factory.md#choose-the-workflow) first. Simple edits need focused checks and a diff review. The full local gate applies to normal and critical changes. Every merge requires full CI.
+
 Use the smallest public boundary that can disprove a criterion. Follow the [testing rules](../.claude/rules/testing.md) for data, fakes, isolation and AI evaluation.
 
 | Change                      | First check                                                             | Additional evidence before delivery                                                                                      |
@@ -17,7 +19,7 @@ Use the [factory guide](factory.md) to find and run the checks for each affected
 
 From the root run `pnpm run test:unit` for Vitest, or append a file and `-t` with a test name. In `apps/backend` run `uv run pytest tests/test_health.py` for an example. Run `pnpm run quality` from the root for the full local gate. A missing suite, empty collection, skipped check or tool failure cannot prove a criterion.
 
-The [full-suite runner](../scripts/check-suites.ts) requires every Vitest module to report genuine passes and every configured browser project to contribute tests. A focused test, skip, todo or expected failure blocks the full run. The [pytest hook](../apps/backend/tests/conftest.py) checks for skips, deselection and expected failures under `--require-all`. Keep using the focused commands during development.
+The [full-suite runner](../scripts/quality/check-suites.ts) requires every Vitest module to report genuine passes and every configured browser project to contribute tests. A focused test, skip, todo or expected failure blocks the full run. The [pytest hook](../apps/backend/tests/conftest.py) checks for skips, deselection and expected failures under `--require-all`. Keep using the focused commands during development.
 
 - `pnpm run test:web` renders the authentication forms and menu in Chromium with synthetic HTTP responses and a controlled router. It checks returned errors, rejected requests and failed navigation.
 - `pnpm run test:storybook` runs the stories, their play functions and axe. The interactions project covers real keyboard and pointer input. Computed styles and Chromium’s accessibility tree complement manual Figma and screen-reader review.

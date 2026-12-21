@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { z } from "zod";
+import type { FeatureSuite } from "./feature-suites.ts";
 
 const checkTimeoutMs = 120_000;
 
@@ -82,26 +83,18 @@ function verifyVitest(args: string[], required: { file: string; project: string 
   });
 }
 
-export const storybookSuites = {
-  button: [
-    { file: "src/components/button.stories.tsx", project: "stories (chromium)" },
-    { file: "src/components/button.test.tsx", project: "interactions (chromium)" },
-  ],
-  "sign-in-button": [
-    { file: "src/components/sign-in-button.stories.tsx", project: "stories (chromium)" },
-    { file: "src/components/sign-in-button.test.tsx", project: "interactions (chromium)" },
-  ],
-  "input-field": [
-    { file: "src/components/input.stories.tsx", project: "stories (chromium)" },
-    { file: "src/components/input.test.tsx", project: "interactions (chromium)" },
-    { file: "src/components/input.validity.test.tsx", project: "interactions (chromium)" },
-    { file: "src/components/input-group.test.tsx", project: "interactions (chromium)" },
-  ],
-  typography: [{ file: "src/foundations/typography.stories.tsx", project: "stories (chromium)" }],
-  logo: [{ file: "src/components/logo.stories.tsx", project: "stories (chromium)" }],
-};
+function verifyUnits(files: string[]) {
+  return verifyVitest(
+    ["exec", "vp", "test", "run", ...files],
+    files.map((file) => ({ file, project: "unit" })),
+  );
+}
 
-function verifyStorybook(suites: { file: string; project: string }[]) {
+function verifyStorybook(files: string[]) {
+  const suites = files.map((path) => ({
+    file: path.slice("apps/storybook/".length),
+    project: path.endsWith(".test.tsx") ? "interactions (chromium)" : "stories (chromium)",
+  }));
   return verifyVitest(
     ["--filter", "@verai/storybook", "exec", "vitest", "run", ...suites.map((suite) => suite.file)],
     suites,
@@ -109,63 +102,22 @@ function verifyStorybook(suites: { file: string; project: string }[]) {
   );
 }
 
-export function verifyButton() {
-  return verifyStorybook(storybookSuites.button);
-}
-
-export function verifySignInButton() {
-  return verifyStorybook(storybookSuites["sign-in-button"]);
-}
-
-export function verifyInputField() {
-  return verifyStorybook(storybookSuites["input-field"]);
-}
-
-export function verifyTypography() {
-  return verifyStorybook(storybookSuites.typography);
-}
-
-export function verifyLogo() {
-  return verifyStorybook(storybookSuites.logo);
-}
-
-export function verifyAuthReadiness() {
-  const files = ["apps/server/src/readiness.test.ts", "apps/server/src/request-logging.test.ts"];
-  return verifyVitest(
-    ["exec", "vp", "test", "run", ...files],
-    files.map((file) => ({ file, project: "unit" })),
-  );
-}
-
-export const webBrowserSuites = {
-  "web-auth": ["apps/web/src/components/auth.browser.tsx"],
-  "example-panel": ["apps/web/src/components/example-panel/example-panel.browser.tsx"],
-};
-
-function verifyInBrowser(files: string[]) {
-  return verifyVitest(
-    ["exec", "vp", "test", "run", "--config", "apps/web/vitest.browser.config.ts", ...files],
-    files.map((file) => ({ file, project: "web (chromium)" })),
-  );
-}
-
-export function verifyWebAuth() {
-  return verifyInBrowser(webBrowserSuites["web-auth"]);
-}
-
-export function verifyExamplePanel() {
-  const contentTest = "apps/web/src/components/example-panel/example-content.test.ts";
+export function verifySuite({ coverage, tests }: FeatureSuite) {
+  if (coverage === "component") return verifyStorybook(tests);
+  if (coverage !== "browser") return verifyUnits(tests);
+  const browser = tests.filter((file) => file.endsWith(".browser.tsx"));
+  const units = tests.filter((file) => !file.endsWith(".browser.tsx"));
   return [
+    ...(units.length ? verifyUnits(units) : []),
     ...verifyVitest(
-      ["exec", "vp", "test", "run", contentTest],
-      [{ file: contentTest, project: "unit" }],
+      ["exec", "vp", "test", "run", "--config", "apps/web/vitest.browser.config.ts", ...browser],
+      browser.map((file) => ({ file, project: "web (chromium)" })),
     ),
-    ...verifyInBrowser(webBrowserSuites["example-panel"]),
   ];
 }
 
 export function verifyFactory() {
-  run(process.execPath, ["scripts/check-comments.ts"]);
-  run(process.execPath, ["scripts/check-workspaces.ts"]);
+  run(process.execPath, ["scripts/quality/check-comments.ts"]);
+  run(process.execPath, ["scripts/quality/check-workspaces.ts"]);
   return { catalog: "valid", commentPolicy: "clean", workspaces: "clean" };
 }

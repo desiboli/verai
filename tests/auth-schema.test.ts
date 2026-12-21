@@ -36,7 +36,7 @@ esac`,
     { mode: 0o700 },
   );
   function run(action: string) {
-    return spawnSync(process.execPath, [resolve("scripts/auth-schema.ts"), action], {
+    return spawnSync(process.execPath, [resolve("scripts/quality/auth-schema.ts"), action], {
       cwd,
       encoding: "utf8",
       env: { PATH: cwd },

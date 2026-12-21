@@ -1,30 +1,6 @@
 import { loadCatalog } from "./factory-catalog.ts";
-import {
-  verifyAuthReadiness,
-  verifyButton,
-  verifyExamplePanel,
-  verifyFactory,
-  verifyHealth,
-  verifyInputField,
-  verifyLogo,
-  verifySignInButton,
-  verifyTypography,
-  verifyWebAuth,
-} from "./factory-checks.ts";
+import { verifyFactory, verifyHealth, verifySuite } from "./factory-checks.ts";
 import { rehearseInvoice } from "./rehearse-invoice.ts";
-
-const drivers = {
-  factory: verifyFactory,
-  "auth-readiness": verifyAuthReadiness,
-  "backend-health": verifyHealth,
-  "web-auth": verifyWebAuth,
-  "example-panel": verifyExamplePanel,
-  button: verifyButton,
-  "sign-in-button": verifySignInButton,
-  "input-field": verifyInputField,
-  typography: verifyTypography,
-  logo: verifyLogo,
-};
 
 function failure(reason: string, id?: string) {
   process.exitCode = 1;
@@ -46,7 +22,7 @@ function collectEvidence(id: string, coverage: string, run: () => unknown) {
 }
 
 function verify(args: string[]) {
-  const { features, corrections } = loadCatalog();
+  const { features, corrections, suites } = loadCatalog();
   const [action, id] = args;
   if (args.length === 1 && action === "list") return features;
   if (args.length === 1 && action === "check") {
@@ -55,8 +31,13 @@ function verify(args: string[]) {
   const feature = features.find((entry) => entry.id === id);
   if (!feature || args.length !== 2)
     return failure("Use list, check, show <id>, run <id> or rehearse invoice-review.");
+  const suite = suites.find((entry) => entry.id === feature.id);
   if (action === "show") {
-    return { ...feature, corrections: corrections.filter((entry) => entry.feature === id) };
+    return {
+      ...feature,
+      tests: suite?.tests,
+      corrections: corrections.filter((entry) => entry.feature === id),
+    };
   }
   if (action === "rehearse" && feature.id === "invoice-review") {
     return collectEvidence(feature.id, feature.coverage, rehearseInvoice);
@@ -71,7 +52,11 @@ function verify(args: string[]) {
         "Invoice review is not implemented. Use rehearse invoice-review for the synthetic contract only.",
     };
   }
-  return collectEvidence(feature.id, feature.coverage, drivers[feature.id]);
+  if (feature.id === "factory") return collectEvidence(feature.id, feature.coverage, verifyFactory);
+  if (feature.id === "backend-health")
+    return collectEvidence(feature.id, feature.coverage, verifyHealth);
+  if (!suite) return failure("No registered test suite.", feature.id);
+  return collectEvidence(feature.id, feature.coverage, () => verifySuite(suite));
 }
 
 try {
@@ -79,7 +64,9 @@ try {
 } catch {
   console.log(
     JSON.stringify(
-      failure("Check docs/feature-map.json, docs/corrections.json and their file references."),
+      failure(
+        "Check docs/feature-map.json, docs/feature-suites.json, docs/corrections.json and their file references.",
+      ),
     ),
   );
 }

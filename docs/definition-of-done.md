@@ -25,7 +25,7 @@ A change is done when every item below that applies to it holds. Agents report a
 
 ## Checks
 
-Run `pnpm run quality` at the root on the final revision. Confirm the results of every step.
+Record the [risk level](factory.md#choose-the-workflow). For simple changes run focused local checks, review the diff and report which full checks are deferred to CI. For normal and critical changes run `pnpm run quality` at the root on the final revision and confirm every step. Every merge requires the full CI gate.
 
 - [ ] `pnpm run check`, `pnpm run auth:check`, `pnpm run test:unit`, `pnpm run test:web`, `pnpm run test:storybook`, `pnpm run build` and `pnpm run build:storybook` pass.
 - [ ] `pnpm run check:backend` passes Ruff formatting and lint, Pyright, import-linter and pytest. The separate `pnpm run test:postgres` passes. An empty suite, a skipped test or an expected failure blocks the full gate.
@@ -42,9 +42,9 @@ Run `pnpm run quality` at the root on the final revision. Confirm the results of
 
 - [ ] The complete diff has been reviewed, and it contains no debug code and no unrelated changes.
 - [ ] Each addition serves a criterion or regression. No speculative abstraction, duplicate business rule, new suppression or unapproved baseline change remains.
-- [ ] An independent reviewer checked the final implementation, plus security and UX reviewers where applicable. Open blockers prevent publication. For a published change verify the actual PR checks on the latest revision.
+- [ ] The coordinator reviewed simple changes. Normal and critical work received independent review, plus security review for critical work and UX review for UI changes. Open blockers prevent publication. For a published change verify the actual PR checks on the latest revision.
 - [ ] If commands, conventions or architecture changed, the matching rule file in `.claude/rules/`, `AGENTS.md` or `docs/` is updated.
-- [ ] If the change is the best example yet of its kind, it is linked under "Reference implementations" in `.claude/rules/coding-standards.md`, which also lists the criteria. The report says so.
+- [ ] If the change is the best example yet of its kind, it is linked in the [reference list](reference-implementations.md) under the [selection rules](../.claude/rules/coding-standards.md#reference-implementations). The report says so.
 - [ ] Each significant decision has an ADR in `docs/adr/`.
 - [ ] For each recurring correction, the reviewer checked the [guard and regression test](corrections.json) or recorded the remaining gap. Implementation rationale lives in docs and tests.
 

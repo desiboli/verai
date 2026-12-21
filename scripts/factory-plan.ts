@@ -1,14 +1,16 @@
-import { componentFeatureIds, correctionsPath, mapPath } from "./factory-catalog.ts";
+import { correctionsPath, loadCatalog, mapPath } from "./quality/factory-catalog.ts";
+import { suitesPath } from "./quality/feature-suites.ts";
 
 const labels = new Set(process.argv.slice(2));
-const serverContracts = ["api", "auth", "migration"];
+const serverContracts = ["api", "auth", "migration", "database"];
+const criticalLabels = [...serverContracts, "security", "dependency", "ai", "critical"];
 const supported = [
-  ...serverContracts,
+  ...criticalLabels,
+  "simple",
+  "normal",
   "requirements",
   "coordination",
   "architecture",
-  "dependency",
-  "security",
   "backend",
   "frontend",
   "figma",
@@ -27,38 +29,66 @@ for (const label of labels) {
 const has = (...choices: string[]) => choices.some((choice) => labels.has(choice));
 const frontend = has("frontend", "figma", "composition");
 const contract = has(...serverContracts);
-const backend = contract || has("backend");
-const agents: string[] = [];
-if (has("requirements")) agents.push("product-owner");
-if (contract || (frontend && backend) || has("architecture", "dependency", "composition"))
-  agents.push("architect");
-if (has("coordination")) agents.push("team-lead");
-agents.push("test-engineer");
-if (backend) agents.push("backend-developer");
-if (frontend) agents.push("frontend-developer");
-if (!frontend && !backend) agents.push("developer");
-agents.push("code-reviewer");
-if (contract || has("security", "dependency")) agents.push("security-reviewer");
-if (frontend) agents.push("ux-reviewer");
+const backend = contract || has("backend", "ai");
+const risk = has(...criticalLabels)
+  ? "critical"
+  : labels.size === 1 && has("simple")
+    ? "simple"
+    : "normal";
 
-const verification = {
-  skill: "verify-verai",
-  map: mapPath,
-  features: [
-    "factory",
-    ...(backend ? ["backend-health"] : []),
-    ...(has("auth") ? ["auth-readiness"] : []),
-    ...(frontend ? componentFeatureIds : []),
-    ...(has("auth") || frontend ? ["web-auth"] : []),
-    ...(frontend ? ["example-panel"] : []),
-    ...(has("invoice") ? ["invoice-review"] : []),
-  ],
-  corrections: correctionsPath,
-};
-console.log(
-  JSON.stringify(
-    { agents, baseline: has("refactor") ? "characterization" : "RED", verification },
-    null,
-    2,
-  ),
-);
+function selectAgents() {
+  if (risk === "simple") return [];
+  const agents: string[] = [];
+  if (has("requirements")) agents.push("product-owner");
+  if (contract || (frontend && backend) || has("architecture", "dependency", "composition"))
+    agents.push("architect");
+  if (has("coordination")) agents.push("team-lead");
+  agents.push("test-engineer");
+  if (backend) agents.push("backend-developer");
+  if (frontend) agents.push("frontend-developer");
+  if (!frontend && !backend) agents.push("developer");
+  agents.push("code-reviewer");
+  if (risk === "critical") agents.push("security-reviewer");
+  if (frontend) agents.push("ux-reviewer");
+  return agents;
+}
+
+function selectedFeatures() {
+  const { suites } = loadCatalog();
+  const ids = ["factory"];
+  if (backend) ids.push("backend-health");
+  for (const { id, coverage } of suites) {
+    if (
+      (coverage === "component" && frontend) ||
+      (coverage === "browser" && (frontend || has("auth"))) ||
+      (coverage === "route" && backend) ||
+      (coverage === "unit" && risk !== "simple")
+    )
+      ids.push(id);
+  }
+  if (has("invoice")) ids.push("invoice-review");
+  return ids;
+}
+
+try {
+  const verification = {
+    skill: "verify-verai",
+    map: mapPath,
+    suites: suitesPath,
+    features: selectedFeatures(),
+    corrections: correctionsPath,
+  };
+  const baseline = risk === "simple" ? "focused" : has("refactor") ? "characterization" : "RED";
+  const plan = {
+    risk,
+    localQuality: risk !== "simple",
+    ciRequired: true,
+    agents: selectAgents(),
+    baseline,
+    verification,
+  };
+  console.log(JSON.stringify(plan, null, 2));
+} catch {
+  console.error("Cannot plan with an invalid factory catalog. Run pnpm run factory:check.");
+  process.exitCode = 1;
+}

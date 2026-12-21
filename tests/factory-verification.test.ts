@@ -14,9 +14,8 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { afterEach, expect, test } from "vite-plus/test";
-import { componentFeatureIds, loadCatalog } from "../scripts/factory-catalog.ts";
-import { storybookSuites, webBrowserSuites } from "../scripts/factory-checks.ts";
-import { rehearseInvoice } from "../scripts/rehearse-invoice.ts";
+import { loadCatalog } from "../scripts/quality/factory-catalog.ts";
+import { rehearseInvoice } from "../scripts/quality/rehearse-invoice.ts";
 
 const scripts: Record<string, string> = JSON.parse(readFileSync("package.json", "utf8")).scripts;
 const temporary: string[] = [];
@@ -38,9 +37,9 @@ function fixture() {
 }
 
 function verify(args: string[], cwd = process.cwd()) {
-  expect(scripts["factory:verify"]).toBe("node scripts/factory-verify.ts");
-  expect(existsSync("scripts/factory-verify.ts")).toBe(true);
-  return spawnSync(process.execPath, [resolve("scripts/factory-verify.ts"), ...args], {
+  expect(scripts["factory:verify"]).toBe("node scripts/quality/factory-verify.ts");
+  expect(existsSync("scripts/quality/factory-verify.ts")).toBe(true);
+  return spawnSync(process.execPath, [resolve("scripts/quality/factory-verify.ts"), ...args], {
     cwd,
     encoding: "utf8",
   });
@@ -94,6 +93,7 @@ test("unknown and extra arguments cannot select a check or leak input", () => {
 });
 
 const mapPath = "docs/feature-map.json";
+const suitesPath = "docs/feature-suites.json";
 const correctionsPath = "docs/corrections.json";
 const invoicePath = "tests/fixtures/invoice-review.json";
 
@@ -109,10 +109,98 @@ function catalogFixture() {
     write(correction.regression, "");
   }
   write(mapPath, JSON.stringify(features));
+  write(suitesPath, readFileSync(suitesPath, "utf8"));
   write(correctionsPath, JSON.stringify(corrections));
   expect(verify(["check"], cwd).status).toBe(0);
   return { cwd, write, features, corrections };
 }
+
+test("the catalog and planner accept a new component without a driver edit", () => {
+  const { cwd, write, features } = catalogFixture();
+  const file = "apps/storybook/src/components/synthetic.stories.tsx";
+  const entry = { id: "synthetic", coverage: "component", tests: [file] };
+  const registry = JSON.parse(readFileSync(suitesPath, "utf8"));
+  write(file, "");
+  write(
+    mapPath,
+    JSON.stringify([
+      ...features,
+      { ...features[0], id: entry.id, coverage: entry.coverage, sources: [file] },
+    ]),
+  );
+  expect(verify(["check"], cwd).status).toBe(1);
+  write(suitesPath, JSON.stringify([...registry, entry]));
+  expect(verify(["check"], cwd).status).toBe(0);
+  const plan = spawnSync(process.execPath, [resolve("scripts/factory-plan.ts"), "frontend"], {
+    cwd,
+    encoding: "utf8",
+  });
+  expect(plan.status).toBe(0);
+  expect(JSON.parse(plan.stdout).verification.features).toContain(entry.id);
+  for (const invalid of [
+    { ...entry, command: "untrusted" },
+    { ...entry, tests: [] },
+    { ...entry, tests: [file, file] },
+    { ...entry, tests: ["--help"] },
+    { ...entry, tests: ["apps/storybook/src/../src/components/synthetic.stories.tsx"] },
+    { ...entry, tests: ["apps/web/src/components/auth.browser.tsx"] },
+    { ...entry, tests: ["apps/storybook/src/components/button.stories.tsx"] },
+    { ...entry, coverage: "browser" },
+  ]) {
+    write(suitesPath, JSON.stringify([...registry, invalid]));
+    expect(verify(["check"], cwd).status).toBe(1);
+  }
+  write(suitesPath, JSON.stringify([...registry, entry, entry]));
+  expect(verify(["check"], cwd).status).toBe(1);
+}, 15000);
+
+test("a new registered unit suite runs its file and rejects a failed assertion", () => {
+  const { cwd, write, features } = catalogFixture();
+  const file = "tests/synthetic.test.ts";
+  const suite = { id: "synthetic-unit", coverage: "unit", tests: [file] };
+  const { suites } = loadCatalog();
+  write(suitesPath, JSON.stringify([...suites, suite]));
+  write(
+    mapPath,
+    JSON.stringify([
+      ...features,
+      { ...features[0], id: suite.id, coverage: suite.coverage, sources: [file] },
+    ]),
+  );
+  write("package.json", '{"name":"synthetic","type":"module"}');
+  write("vite.config.ts", "export default {};");
+  mkdirSync(join(cwd, "node_modules"));
+  for (const entry of ["vite-plus", ".bin"]) {
+    symlinkSync(resolve("node_modules", entry), join(cwd, "node_modules", entry), "dir");
+  }
+  const source =
+    'import { test, expect } from "vite-plus/test"; test("registration", () => expect(1).toBe(1));';
+  write(file, source);
+  const run = verify(["run", suite.id], cwd);
+  expect(run.status).toBe(0);
+  expect(JSON.parse(run.stdout)).toMatchObject({
+    id: suite.id,
+    status: "passed",
+    evidence: [{ file, project: "unit", passed: 1 }],
+  });
+  write(file, source.replace("toBe(1)", "toBe(2)"));
+  const failed = verify(["run", suite.id], cwd);
+  expect(failed.status).toBe(1);
+  expect(JSON.parse(failed.stdout).status).toBe("failed");
+}, 20000);
+
+test("a registry cannot supply a command or route a fixed check to a unit test", () => {
+  const { cwd, write } = catalogFixture();
+  const entries = JSON.parse(readFileSync(suitesPath, "utf8"));
+  for (const changed of [
+    [...entries, { id: "factory", coverage: "unit", tests: ["tests/hooks.test.ts"] }],
+    entries.slice(1),
+    [{ ...entries[0], command: "untrusted" }, ...entries.slice(1)],
+  ]) {
+    write(suitesPath, JSON.stringify(changed));
+    expect(verify(["check"], cwd).status).toBe(1);
+  }
+});
 
 test("check rejects an incomplete map, stale references and invalid corrections", () => {
   const { cwd, write, features, corrections } = catalogFixture();
@@ -222,21 +310,23 @@ test("invoice rehearsal rejects incorrect evidence and false passes without leak
   }
 });
 
-test.each(["scripts/python_comments.py", "scripts/check-comments.ts", mapPath, correctionsPath])(
-  "edits to %s require review",
-  (file_path) => {
-    const hook = spawnSync(process.execPath, [".claude/hooks/files.ts"], {
-      encoding: "utf8",
-      input: JSON.stringify({
-        hook_event_name: "PreToolUse",
-        tool_name: "Edit",
-        tool_input: { file_path, new_string: "change" },
-      }),
-    });
-    expect(hook.status).toBe(0);
-    expect(JSON.parse(hook.stdout || "{}").hookSpecificOutput?.permissionDecision).toBe("ask");
-  },
-);
+test.each([
+  "scripts/quality/python_comments.py",
+  "scripts/quality/check-comments.ts",
+  "scripts/quality/factory-verify.ts",
+  "scripts/quality/factory-catalog.ts",
+])("edits to %s require review", (file_path) => {
+  const hook = spawnSync(process.execPath, [".claude/hooks/files.ts"], {
+    encoding: "utf8",
+    input: JSON.stringify({
+      hook_event_name: "PreToolUse",
+      tool_name: "Edit",
+      tool_input: { file_path, new_string: "change" },
+    }),
+  });
+  expect(hook.status).toBe(0);
+  expect(JSON.parse(hook.stdout || "{}").hookSpecificOutput?.permissionDecision).toBe("ask");
+});
 
 test("the factory plan selects applicable verification and the correction record", () => {
   const plan = spawnSync(process.execPath, ["scripts/factory-plan.ts", "backend", "frontend"], {
@@ -254,8 +344,8 @@ test("the factory plan selects applicable verification and the correction record
 });
 
 function checkComments(cwd: string) {
-  expect(scripts["factory:check"] ?? "").toContain("node scripts/check-comments.ts");
-  return spawnSync(process.execPath, [resolve("scripts/check-comments.ts")], {
+  expect(scripts["factory:check"] ?? "").toContain("node scripts/quality/check-comments.ts");
+  return spawnSync(process.execPath, [resolve("scripts/quality/check-comments.ts")], {
     cwd,
     encoding: "utf8",
   });
@@ -327,10 +417,15 @@ test("frontend, figma and composition work select the verification of every Stor
 });
 
 test("every Storybook story and test file runs in the verification of a catalog component", () => {
-  expect(Object.keys(storybookSuites).sort()).toEqual([...componentFeatureIds].sort());
-  const verifiedFiles = Object.values(storybookSuites)
-    .flat()
-    .map((suite) => suite.file);
+  const { suites, features } = loadCatalog();
+  const components = suites.filter((entry) => entry.coverage === "component");
+  const componentFeatureIds = features
+    .filter((entry) => entry.coverage === "component")
+    .map((entry) => entry.id);
+  expect(components.map((entry) => entry.id).sort()).toEqual(componentFeatureIds.sort());
+  const verifiedFiles = components.flatMap((entry) =>
+    entry.tests.map((file) => file.slice("apps/storybook/".length)),
+  );
   const storybookFiles = readdirSync("apps/storybook/src", { recursive: true })
     .map((path) => String(path).split(sep).join("/"))
     .filter((path) => /\.stories\.tsx?$|\.test\.tsx$/.test(path))
@@ -342,6 +437,11 @@ test("every Storybook story and test file runs in the verification of a catalog 
 test("every browser test file in the web app runs in the verification of a browser feature", () => {
   const browserFeatures = loadCatalog().features.filter(({ coverage }) => coverage === "browser");
   const browserFeatureIds = browserFeatures.map(({ id }) => id);
+  const webBrowserSuites = Object.fromEntries(
+    loadCatalog()
+      .suites.filter((entry) => entry.coverage === "browser")
+      .map((entry) => [entry.id, entry.tests]),
+  );
   expect(webBrowserSuites).toMatchObject(
     Object.fromEntries(browserFeatureIds.map((id) => [id, expect.any(Array)])),
   );
@@ -372,10 +472,10 @@ test("auth and frontend work select the browser error paths and live guard files
     expect(JSON.parse(plan.stdout).verification.features).toContain("web-auth");
   }
   expect(verify(["show", "web-auth"]).status).toBe(0);
-  expect(scripts["factory:check"]).toContain("node scripts/check-workspaces.ts");
+  expect(scripts["factory:check"]).toContain("node scripts/quality/check-workspaces.ts");
   expect(scripts.quality).toContain("pnpm run auth:check");
   for (const suite of ["unit", "web", "storybook"]) {
-    expect(scripts.quality).toContain("node scripts/check-suites.ts " + suite);
+    expect(scripts.quality).toContain("node scripts/quality/check-suites.ts " + suite);
   }
   expect(scripts["check:backend"]).toContain("pytest . --require-all");
   expect(scripts.quality).toContain("pnpm run test:postgres");

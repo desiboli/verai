@@ -19,4 +19,4 @@ Rules for the auth service: the Hono app in `apps/server` and its Better Auth se
 - FastAPI depends on two things from this service, so treat them as a contract:
   - short-lived JWTs, with a published JWKS
   - the read-only view `auth.membership_v1`
-- After you change auth plugins or options, run `pnpm run auth:generate` from the repo root. For any table change, generate a migration in `packages/db` and review it. The [schema check](../../scripts/auth-schema.ts) uses synthetic settings and must also work if the generated file is missing.
+- After you change auth plugins or options, run `pnpm run auth:generate` from the repo root. For any table change, generate a migration in `packages/db` and review it. The [schema check](../../scripts/quality/auth-schema.ts) uses synthetic settings and must also work if the generated file is missing.
