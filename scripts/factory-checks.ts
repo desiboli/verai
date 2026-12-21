@@ -137,12 +137,31 @@ export function verifyAuthReadiness() {
   );
 }
 
-export function verifyWebAuth() {
-  const file = "apps/web/src/components/auth.browser.tsx";
+export const webBrowserSuites = {
+  "web-auth": ["apps/web/src/components/auth.browser.tsx"],
+  "example-panel": ["apps/web/src/components/example-panel/example-panel.browser.tsx"],
+};
+
+function verifyInBrowser(files: string[]) {
   return verifyVitest(
-    ["exec", "vp", "test", "run", "--config", "apps/web/vitest.browser.config.ts", file],
-    [{ file, project: "web (chromium)" }],
+    ["exec", "vp", "test", "run", "--config", "apps/web/vitest.browser.config.ts", ...files],
+    files.map((file) => ({ file, project: "web (chromium)" })),
   );
+}
+
+export function verifyWebAuth() {
+  return verifyInBrowser(webBrowserSuites["web-auth"]);
+}
+
+export function verifyExamplePanel() {
+  const contentTest = "apps/web/src/components/example-panel/example-content.test.ts";
+  return [
+    ...verifyVitest(
+      ["exec", "vp", "test", "run", contentTest],
+      [{ file: contentTest, project: "unit" }],
+    ),
+    ...verifyInBrowser(webBrowserSuites["example-panel"]),
+  ];
 }
 
 export function verifyFactory() {

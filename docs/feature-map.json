@@ -102,6 +102,38 @@
     ]
   },
   {
+    "id": "example-panel",
+    "title": "Example panel with a synthetic invoice and finding",
+    "coverage": "browser",
+    "entry": "pnpm run test:unit for the content and pnpm run test:web in headless Chromium for the panel. No route shows the panel yet.",
+    "steps": [
+      "Compare the panel at 808 x 876 with the right side of screen 1.1 in Figma, node 13:1158.",
+      "Resize it to 808 x 696 and 1288 x 1056. The finding and its three rows stay visible, and each cushion follows its corner.",
+      "Read its accessibility tree: one figure named Exempel – påhittade bolag och dokument, with the caption, one sentence about the invoice and the finding."
+    ],
+    "expected": "The panel says that it is an example, in its name and in its tag. The finding quotes the rate of the three marked rows and the agreed rate that the other fitter rows charge. Hours times rate gives every amount, and both totals add up. The connector runs from the middle marked row to the finding. The drawn invoice, cushions and flower are hidden from assistive technology, and nothing takes focus.",
+    "counterexample": "A changed amount or rate that no longer matches its row or total, a connector on the wrong row, a finding that is cut off or covered at 808 x 696, a drawn table that a screen reader reads, or an organization number that a real company can have.",
+    "evidence": "Unit test counts for the content and Chromium test counts for the panel, on synthetic data. The example is a drawing: it proves nothing about invoice review. Only a visual comparison covers the shading of the cushions and the lines, text sizes and grey text of the drawn invoice. A screen reader check is manual.",
+    "sources": [
+      "apps/web/src/components/example-panel/example-panel.tsx",
+      "apps/web/src/components/example-panel/example-invoice.tsx",
+      "apps/web/src/components/example-panel/example-invoice.module.css",
+      "apps/web/src/components/example-panel/example-finding.tsx",
+      "apps/web/src/components/example-panel/cushion-decision.svg",
+      "apps/web/src/components/example-panel/cushion-approved.svg",
+      "apps/web/src/components/example-panel/cushion-evidence.svg",
+      "apps/web/src/components/example-panel/finding-flower.svg",
+      "apps/web/src/components/example-panel/example-content.ts",
+      "apps/web/src/components/example-panel/example-content.test.ts",
+      "apps/web/src/components/example-panel/example-panel.browser.tsx",
+      "apps/web/src/components/example-panel/example-panel.measure.ts",
+      "apps/web/src/components/example-panel/example-panel.reference.ts",
+      "apps/web/vitest.browser.config.ts",
+      "packages/ui/src/styles/globals.css",
+      "packages/ui/src/lib/utils.ts"
+    ]
+  },
+  {
     "id": "button",
     "title": "Knapp in Storybook",
     "coverage": "component",

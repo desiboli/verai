@@ -1,0 +1,58 @@
+.paper {
+  --ink: #1a1a1a;
+  --ink-secondary: #545454;
+  --line: #dedede;
+  --line-strong: #1a1a1a;
+  --paper: #ffffff;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: Arial, "Liberation Sans", Arimo, sans-serif;
+  white-space: nowrap;
+}
+
+.supplierName {
+  font-size: 0.78125rem;
+  font-weight: 700;
+  line-height: 1.0625rem;
+}
+
+.secondary {
+  color: var(--ink-secondary);
+  font-size: 0.59375rem;
+  line-height: 0.8125rem;
+}
+
+.title {
+  font-size: 0.71875rem;
+  font-weight: 700;
+  line-height: 1rem;
+}
+
+.sectionTitle {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 0.9375rem;
+}
+
+.table {
+  font-size: 0.65625rem;
+  line-height: 0.875rem;
+}
+
+.timeEntryColumns {
+  grid-template-columns: 4.375rem 4.875rem 1fr 2.125rem 3.875rem 4.125rem;
+}
+
+.headingRow {
+  border-bottom: 1px solid var(--line-strong);
+  font-weight: 700;
+}
+
+.ruledRow {
+  border-bottom: 1px solid var(--line);
+}
+
+.totalRow {
+  border-top: 1.5px solid var(--line-strong);
+  font-weight: 700;
+}

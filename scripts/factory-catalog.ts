@@ -7,6 +7,7 @@ const coverage = {
   "backend-health": "api",
   "auth-readiness": "route",
   "web-auth": "browser",
+  "example-panel": "browser",
   button: "component",
   "sign-in-button": "component",
   "input-field": "component",
