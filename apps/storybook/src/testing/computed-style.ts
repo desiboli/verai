@@ -61,6 +61,20 @@ export function readFirstFontFamily(style: CSSStyleDeclaration) {
   return (style.fontFamily.split(",")[0] ?? "").trim().replaceAll('"', "");
 }
 
+export function findLabelText(button: HTMLElement) {
+  const label = Array.from(button.childNodes).find(
+    (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+  );
+  if (!label) throw new Error(`The button "${button.textContent}" has no label text.`);
+  return label;
+}
+
+export function getLabelBox(button: HTMLElement) {
+  const range = document.createRange();
+  range.selectNodeContents(findLabelText(button));
+  return range.getBoundingClientRect();
+}
+
 export function finishTransitions(element: Element) {
   for (const animation of element.getAnimations({ subtree: true })) animation.finish();
 }
