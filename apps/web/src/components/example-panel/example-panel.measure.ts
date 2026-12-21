@@ -60,13 +60,26 @@ export function readTokenColor(token: string, panel: Element) {
   return color;
 }
 
+const readFirstFontFamily = (style: CSSStyleDeclaration) =>
+  (style.fontFamily.split(",")[0] ?? "").replaceAll('"', "");
+
 export function describeTextStyle(element: Element) {
   const style = getComputedStyle(element);
-  const family = (style.fontFamily.split(",")[0] ?? "").replaceAll('"', "");
   const letterSpacingEm =
     (Number.parseFloat(style.letterSpacing) || 0) / Number.parseFloat(style.fontSize);
   const spacing = Math.round(letterSpacingEm * 1000) / 1000 + 0;
-  return `${family} ${style.fontWeight} ${style.fontSize}/${style.lineHeight} ${spacing}em ${style.color}`;
+  const font = `${readFirstFontFamily(style)} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`;
+  return `${font} ${spacing}em ${style.textTransform} ${style.color}`;
+}
+
+export async function isFontLoaded(element: Element) {
+  const style = getComputedStyle(element);
+  const family = readFirstFontFamily(style);
+  const font = `${style.fontWeight} ${style.fontSize} "${family}"`;
+  const faces = await document.fonts.load(font, readText(element));
+  return faces.some(
+    (face) => face.family.replaceAll('"', "") === family && face.status === "loaded",
+  );
 }
 
 function measureWords(element: Element) {

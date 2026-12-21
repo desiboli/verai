@@ -11,6 +11,7 @@ import {
   findCoveredPoints,
   findMisfitCells,
   findPart,
+  isFontLoaded,
   measureBox,
   measureCushion,
   measureTextInsets,
@@ -33,6 +34,7 @@ import {
   radiiPx,
   shadows,
   smallestPanel,
+  tagBox,
   tagTextInsetsPx,
   textStyles,
   timeEntryRowHeightPx,
@@ -112,8 +114,8 @@ describe("for a screen reader and a keyboard", () => {
 describe("at every size", () => {
   it.each(panelSizes)("keeps the content in place at $width x $height", async (size) => {
     const panel = await renderPanel(size);
+    const tag = findText(figmaExamplePanel.tag);
     const measured = {
-      tag: findText(figmaExamplePanel.tag),
       sentence: findText(figmaExamplePanel.sentence),
       evidence: findPart(panel, "example-evidence"),
       dot: findPart(panel, "example-connector-dot"),
@@ -121,10 +123,11 @@ describe("at every size", () => {
       finding: findPart(panel, "example-finding"),
     };
     expect(measureBox(panel, panel)).toMatchObject(size);
-    expect(mapValues(measured, (part) => measureBox(part, panel))).toMatchObject(
+    expect(measureBox(tag, panel)).toMatchObject(nearlyEqual(tagBox));
+    expect(measureTextInsets(tag)).toEqual(nearlyEqual(tagTextInsetsPx));
+    expect(mapValues(measured, (part) => measureBox(part, panel))).toEqual(
       mapValues(contentBoxes, nearlyEqual),
     );
-    expect(measureTextInsets(measured.tag)).toEqual(nearlyEqual(tagTextInsetsPx));
   });
 
   it.each([...panelSizes, smallestPanel])(
@@ -181,6 +184,15 @@ describe("in the Figma frame", () => {
     expect(textStyles.map(([text]) => [text, describeTextStyle(findText(text))])).toEqual(
       textStyles,
     );
+  });
+
+  it("draws its text with the loaded web fonts", async () => {
+    await renderPanel();
+    const fontsLoaded = textStyles.map(async ([text]) => [
+      text,
+      await isFontLoaded(findText(text)),
+    ]);
+    expect(await Promise.all(fontsLoaded)).toEqual(textStyles.map(([text]) => [text, true]));
   });
 
   it("uses Figma's surfaces, corners and shadows", async () => {

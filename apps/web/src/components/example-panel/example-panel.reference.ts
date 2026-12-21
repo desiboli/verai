@@ -20,16 +20,17 @@ export const panelSizes = [
 
 export const smallestPanel = { width: 808, height: 640 } as const;
 
+export const tagBox = { left: 64, top: 52, height: 26 } as const;
+
+export const tagTextInsetsPx = { left: 12, right: 12 } as const;
+
 export const contentBoxes = {
-  tag: { left: 64, top: 52, height: 26 },
   sentence: { left: 64, top: 90, width: 500, height: 68 },
   evidence: { left: 96, top: 490, width: 436, height: 72 },
   dot: { left: 530, top: 520, width: 12, height: 12 },
   line: { left: 538, top: 525, width: 42, height: 2 },
   finding: { left: 578, top: 448, width: 206, height: 157 },
 } as const;
-
-export const tagTextInsetsPx = { left: 12, right: 12 } as const;
 
 export const paperBox = { left: 64, top: 222, width: 500, height: 700 } as const;
 
@@ -66,12 +67,12 @@ const bodyFont = "DM Sans Variable";
 const headingFont = "Bricolage Grotesque Variable";
 
 export const textStyles = [
-  ["Exempel", `${bodyFont} 500 12px/16px 0em ${foreground}`],
-  [figmaExamplePanel.sentence, `${headingFont} 600 30px/34px -0.02em ${foreground}`],
-  ["Fynd", `${bodyFont} 600 13px/18px 0em ${foreground}`],
-  ["720 kr per timme", `${headingFont} 600 22px/26px -0.015em ${foreground}`],
-  ["Avtalet anger 668 kr.", `${bodyFont} 500 15px/22px 0em ${foreground}`],
-  ["Bilaga 2, punkt 1.4.", `${bodyFont} 400 13px/18px 0em ${mutedForeground}`],
+  ["Exempel", `${bodyFont} 500 12px/16px 0em none ${foreground}`],
+  [figmaExamplePanel.sentence, `${headingFont} 600 30px/34px -0.02em none ${foreground}`],
+  ["Fynd", `${bodyFont} 600 13px/18px 0em none ${foreground}`],
+  ["720 kr per timme", `${headingFont} 600 22px/26px -0.015em none ${foreground}`],
+  ["Avtalet anger 668 kr.", `${bodyFont} 500 15px/22px 0em none ${foreground}`],
+  ["Bilaga 2, punkt 1.4.", `${bodyFont} 400 13px/18px 0em none ${mutedForeground}`],
 ] as const;
 
 export const invoiceText = [
