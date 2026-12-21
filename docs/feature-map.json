@@ -176,6 +176,53 @@
     ]
   },
   {
+    "id": "typography",
+    "title": "Rubriktypsnitt in Storybook",
+    "coverage": "component",
+    "entry": "Open Foundations/Typography in Storybook and choose Heading sizes or Page heading.",
+    "steps": [
+      "Compare Heading sizes with the rows display/xl and heading/lg in the Figma frame Typografi.",
+      "Compare Page heading with the heading of screen 1.1: the lines Hitta felen i, fakturan innan ni and betalar den. in a 500px column.",
+      "In the developer tools, set font-variation-settings to \"opsz\" 14 on the 68px heading. It must get wider, because the browser otherwise sets the optical size from the font size."
+    ],
+    "expected": "Both sizes use Bricolage Grotesque from the bundled font file, å, ä and ö included. The size token alone sets size, line height, letter spacing and weight, and cn keeps it next to a text color. The font file varies weight and optical size, and the browser sets the optical size from the font size. The heading of screen 1.1 breaks into the same three lines as in Figma and is 198px high.",
+    "counterexample": "A missing font file that leaves the fallback font under the right family name, a font file without the optical size axis that widens the 68px heading and breaks it before ni, a fixed optical size, a size token without its weight or letter spacing, or cn dropping the size next to a text color.",
+    "evidence": "Chromium story test counts. The unit test of cn runs separately in test:unit. The line breaks catch a font file without the optical size axis, and the width check catches a fixed optical size. The stories check the size token alone: an explicit weight class (font-*) or tracking-* class on a screen's heading overrides the token's weight or letter spacing, and these stories can't catch that. A visual comparison against the Figma frame remains separate.",
+    "sources": [
+      "packages/ui/src/styles/globals.css",
+      "packages/ui/src/lib/utils.ts",
+      "packages/ui/src/lib/utils.test.ts",
+      "apps/storybook/src/foundations/typography.reference.ts",
+      "apps/storybook/src/foundations/typography.stories.tsx",
+      "apps/storybook/src/testing/computed-style.ts",
+      "apps/storybook/src/testing/text-layout.ts"
+    ]
+  },
+  {
+    "id": "logo",
+    "title": "Logotyp in Storybook",
+    "coverage": "component",
+    "entry": "Open Components/Logo in Storybook and choose Light surface, Dark surface or Inside the caller's link.",
+    "steps": [
+      "Compare Light surface and Dark surface with Underlag=Ljus and Underlag=Mörk in the Figma component set.",
+      "Compare the shape of the sun with Figma. No test checks it.",
+      "Read the accessibility tree for Inside the caller's link: the link is named verai, and the sun is hidden.",
+      "Use Tab to the link in Inside the caller's link. The focus outline is an even rectangle around the logo."
+    ],
+    "expected": "The logo is 34px high: a 30px sun in the evidence color, a 9px gap and the text verai in heading/lg, which ends where the logo ends. The logo adds no line space to a block parent and keeps its own width in a flex column. The text takes its color from the surface, the sun keeps its own, the caller's link is as high as the logo, and the stories pass axe.",
+    "counterexample": "A sun that is missing, invisible, in another color or read out by a screen reader, a text that stays dark on the dark surface, a text at a fixed optical size, a logo that stretches to fill a flex column, or line space below the logo in a block parent.",
+    "evidence": "Chromium story test counts. The tests check how the parts relate and not the total width, which is a known mismatch with Figma in the story docs. Only the visual comparison against the Figma frame covers the shape of the sun. It also covers a sun hidden by fill-opacity or clip-path, which the tests don't catch. The focus outline of the caller's link and a screen reader check are manual.",
+    "sources": [
+      "packages/ui/src/components/logo.tsx",
+      "packages/ui/src/styles/globals.css",
+      "apps/storybook/src/components/logo.reference.ts",
+      "apps/storybook/src/components/logo.measure.ts",
+      "apps/storybook/src/components/logo.stories.tsx",
+      "apps/storybook/src/testing/computed-style.ts",
+      "apps/storybook/src/testing/text-layout.ts"
+    ]
+  },
+  {
     "id": "invoice-review",
     "title": "Hourly-rate finding and missing time report",
     "coverage": "rehearsal",

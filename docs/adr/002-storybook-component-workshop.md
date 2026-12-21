@@ -21,4 +21,4 @@ Proposed for review · 2026-12-19 · Workspace dependency approved by the user �
 - Storybook carries a second entry point to Vitest next to Vite+. Keep both on the same version when either is updated.
 - Moving to Storybook 11 means migrating the stories to CSF 4. Do it in its own pull request with the updated dependency.
 - Revisit this decision if the component tests get slow enough to split the CI job, or if the web app gains its own Playwright harness that could host the component checks.
-- The static build is for local use and is not deployed. Before it is ever published, keep the notices for bundled code such as axe-core (MPL-2.0) and the DM Sans font (OFL-1.1).
+- The static build is for local use and is not deployed. Before the web app or the static Storybook is published, ship the copyright notice and the full OFL-1.1 text for DM Sans and Bricolage Grotesque with the build, and keep the notices for other bundled code such as axe-core (MPL-2.0). Neither build includes the license text today: the font files carry only the copyright notice and a link to the license in their metadata, and the static Storybook has no axe-core notice.

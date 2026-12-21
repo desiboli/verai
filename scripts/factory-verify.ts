@@ -5,7 +5,9 @@ import {
   verifyFactory,
   verifyHealth,
   verifyInputField,
+  verifyLogo,
   verifySignInButton,
+  verifyTypography,
   verifyWebAuth,
 } from "./factory-checks.ts";
 import { rehearseInvoice } from "./rehearse-invoice.ts";
@@ -18,6 +20,8 @@ const drivers = {
   button: verifyButton,
   "sign-in-button": verifySignInButton,
   "input-field": verifyInputField,
+  typography: verifyTypography,
+  logo: verifyLogo,
 };
 
 function failure(reason: string, id?: string) {
