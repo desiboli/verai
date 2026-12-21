@@ -161,4 +161,4 @@ verai/
 
 ## Better Auth Schema Generation
 
-After changing auth plugins or schema options, run `pnpm run auth:generate` from the project root. The script runs the Better Auth CLI through `varlock run` from the owning app directory, loading the auth instance from `src/services.ts`. Review the schema changes, then use your ORM's migration workflow to apply them.
+After changing auth plugins or schema options, run `pnpm run auth:generate` at the root and review the diff. The [generator](scripts/auth-schema.ts) uses the catalog version of the Better Auth CLI and [shared auth settings](packages/auth/src/config.ts) with synthetic values and no database connection. A cold CLI cache needs npm registry access. `pnpm run auth:check` compares the result without overwriting tracked files. When the tables change, run `pnpm run db:generate` and review the migration before applying it.
