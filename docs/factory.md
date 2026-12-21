@@ -9,6 +9,7 @@ The [feature map](feature-map.json) describes the checks that can be run today. 
 | `pnpm run factory:verify run backend-health`      | Exercise FastAPI in process. Verify liveness and the failure response when the synthetic database cannot be reached.                                     |
 | `pnpm run factory:verify run auth-readiness`      | Run the Hono readiness tests including sanitized logs.                                                                                                   |
 | `pnpm run factory:verify run button`              | Run the Button stories and interaction tests in Chromium. A reviewer still compares the UI with Figma.                                                   |
+| `pnpm run factory:verify run sign-in-button`      | Run the SignInButton stories and interaction tests in Chromium. Compare the UI with Figma. Signing in with a provider is not covered.                    |
 | `pnpm run factory:verify run input-field`         | Run the Input stories, the interaction and validity tests, including Chromium's accessibility tree, and the InputGroup guard. Compare the UI with Figma. |
 | `pnpm run factory:verify run factory`             | Check the map, correction records and comment policy.                                                                                                    |
 | `pnpm run factory:verify rehearse invoice-review` | Compare a synthetic response with the three source cells and check two failure outcomes.                                                                 |

@@ -119,6 +119,30 @@
     ]
   },
   {
+    "id": "sign-in-button",
+    "title": "Inloggningsknapp in Storybook",
+    "coverage": "component",
+    "entry": "Open Components/SignInButton in Storybook and choose Overview, Side By Side, Dialog Label, Disabled or Keyboard Focus.",
+    "steps": [
+      "Compare the Overview rows Microsoft and Google in the column Vila with the Figma component set. The set's Google variant carries the default label Fortsätt med Microsoft, while the screens and the Overview use Fortsätt med Google.",
+      "Check that each button shows the logo of the provider its label names, at 300px, at 245px in Side By Side and at 448px in Dialog Label.",
+      "Hover, press and Tab to the buttons. They behave like Knapp Sekundär.",
+      "Read the accessibility tree. Each button is named by its label only, and the logo is hidden."
+    ],
+    "expected": "The rest state matches the Figma reference. The provider's logo renders before the label, and the label stays on one line, inside the button and centred with the logo at 245, 300 and 448px. Hover, press, focus and disabled match Knapp Sekundär. A click, Enter and Space each call onClick and never submit a form, and a caller can't turn it into a submit button. A disabled button is skipped by Tab, and the stories pass axe.",
+    "counterexample": "A logo file that fails to load, the Google logo on the Microsoft button, a logo that is read out before the label, a label that wraps or is cut off at 245px, or a sign-in button that submits the form around it.",
+    "evidence": "Chromium story and interaction test counts. A visual comparison against the Figma frame and a screen reader check remain separate. Hover, press, focus and disabled are inherited from Knapp Sekundär and not drawn for Inloggningsknapp. A label never wraps, so it would overflow a button narrower than its content. The button makes no sign-in call, so signing in with a provider is not covered.",
+    "sources": [
+      "packages/ui/src/components/sign-in-button.tsx",
+      "packages/ui/src/assets/microsoft.svg",
+      "packages/ui/src/assets/google.svg",
+      "apps/storybook/src/components/sign-in-button.reference.ts",
+      "apps/storybook/src/components/sign-in-button.measure.ts",
+      "apps/storybook/src/components/sign-in-button.stories.tsx",
+      "apps/storybook/src/components/sign-in-button.test.tsx"
+    ]
+  },
+  {
     "id": "input-field",
     "title": "Inmatningsfält in Storybook",
     "coverage": "component",

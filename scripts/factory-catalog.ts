@@ -8,6 +8,7 @@ const coverage = {
   "auth-readiness": "route",
   "web-auth": "browser",
   button: "component",
+  "sign-in-button": "component",
   "input-field": "component",
   "invoice-review": "rehearsal",
 } as const;
