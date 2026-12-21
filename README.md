@@ -43,7 +43,7 @@ After the workflow first runs on GitHub, require the `verify` job from `Quality`
 
 Use Bun for the auth service and configure local development with synthetic data following the committed app schemas. Use a disposable Postgres database for auth development. Agents must ask before applying migrations or pushing a schema. See [database rules](.claude/rules/database.md).
 
-`pnpm run dev` starts the web app, the auth service, the backend and Storybook. The [web app](http://localhost:3001) uses the [auth service](http://localhost:3000). The [FastAPI backend](apps/backend/README.md) runs on port 8000 and [Storybook](http://localhost:6006) on port 6006. If one of them exits with an error, the others stop too. Storybook and the backend do that when their port is taken. The web app moves to the next free port instead, and the auth service keeps running without answering. Expo is outside the MVP, so start it on its own with `pnpm run dev:native`.
+`pnpm run dev` starts the web app, the auth service, the backend and Storybook. The [web app](http://localhost:3001) uses the [auth service](http://localhost:3000). The [FastAPI backend](apps/backend/README.md) runs on port 8000 and [Storybook](http://localhost:6006) on port 6006. If one of them exits with an error, `pnpm run dev` ends, but the backend can keep running and hold port 8000. Storybook and the backend exit when their port is taken. The web app moves to the next free port instead, and the auth service keeps running without answering. Expo is outside the MVP, so start it on its own with `pnpm run dev:native`.
 
 ## Storybook
 

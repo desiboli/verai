@@ -49,7 +49,7 @@ function planRootScript(script: string) {
       env: { ...process.env, PATH: [process.env.PATH, runtimeStubs].join(delimiter) },
     },
   );
-  expect(dryRun.status, dryRun.stderr).toBe(0);
+  expect(dryRun.status).toBe(0);
   return collectImmediateProcesses(nestedPlan.parse(JSON.parse(dryRun.stdout)).plan);
 }
 
@@ -61,7 +61,7 @@ function findPort(args: string[]) {
   }).values.port;
 }
 
-test("the root dev script starts the backend, auth server, Storybook and web once each without waiting for another to finish", () => {
+test("the root dev script starts the backend, auth server, Storybook and web once each, none behind an earlier step", () => {
   const startedPackages = planRootScript("dev").map((process) => process.package);
   expect(startedPackages.toSorted()).toEqual([
     "apps/backend",
