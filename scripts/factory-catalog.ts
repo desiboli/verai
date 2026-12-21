@@ -10,6 +10,8 @@ const coverage = {
   button: "component",
   "sign-in-button": "component",
   "input-field": "component",
+  typography: "component",
+  logo: "component",
   "invoice-review": "rehearsal",
 } as const;
 

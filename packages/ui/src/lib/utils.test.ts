@@ -17,6 +17,21 @@ describe("cn", () => {
     expect(cn("text-body-sm", "text-sm")).toBe("text-sm");
   });
 
+  it("keeps the heading sizes next to a text color", () => {
+    expect(cn("text-display-xl", "text-primary-foreground")).toBe(
+      "text-display-xl text-primary-foreground",
+    );
+    expect(cn("text-heading-lg", "text-primary-foreground")).toBe(
+      "text-heading-lg text-primary-foreground",
+    );
+  });
+
+  it("lets a later size replace an earlier one, heading sizes included", () => {
+    expect(cn("text-body-md", "text-display-xl")).toBe("text-display-xl");
+    expect(cn("text-display-xl", "text-heading-lg")).toBe("text-heading-lg");
+    expect(cn("text-heading-lg", "text-sm")).toBe("text-sm");
+  });
+
   it("still resolves a real conflict to the last class", () => {
     expect(cn("px-5", "px-2")).toBe("px-2");
   });

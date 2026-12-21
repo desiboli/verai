@@ -12,6 +12,8 @@ The [feature map](feature-map.json) describes the checks that can be run today. 
 | `pnpm run factory:verify run button`              | Run the Button stories and interaction tests in Chromium. A reviewer still compares the UI with Figma.                                                   |
 | `pnpm run factory:verify run sign-in-button`      | Run the SignInButton stories and interaction tests in Chromium. Compare the UI with Figma. Signing in with a provider is not covered.                    |
 | `pnpm run factory:verify run input-field`         | Run the Input stories, the interaction and validity tests, including Chromium's accessibility tree, and the InputGroup guard. Compare the UI with Figma. |
+| `pnpm run factory:verify run typography`          | Run the heading size stories and check Figma's line breaks on screen 1.1. The cn unit test runs in test:unit. Compare the UI with Figma.                 |
+| `pnpm run factory:verify run logo`                | Run the Logo stories on both surfaces and inside a link. Compare the UI with Figma.                                                                      |
 | `pnpm run factory:verify run factory`             | Check the catalog, comments, workspace dependencies and runtime rules.                                                                                   |
 | `pnpm run factory:verify rehearse invoice-review` | Compare a synthetic response with the three source cells and check two failure outcomes.                                                                 |
 | `pnpm run factory:verify run invoice-review`      | Exit unsuccessfully with `unavailable` until the product can perform the review.                                                                         |

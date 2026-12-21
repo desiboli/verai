@@ -97,6 +97,8 @@ export const storybookSuites = {
     { file: "src/components/input.validity.test.tsx", project: "interactions (chromium)" },
     { file: "src/components/input-group.test.tsx", project: "interactions (chromium)" },
   ],
+  typography: [{ file: "src/foundations/typography.stories.tsx", project: "stories (chromium)" }],
+  logo: [{ file: "src/components/logo.stories.tsx", project: "stories (chromium)" }],
 };
 
 function verifyStorybook(suites: { file: string; project: string }[]) {
@@ -117,6 +119,14 @@ export function verifySignInButton() {
 
 export function verifyInputField() {
   return verifyStorybook(storybookSuites["input-field"]);
+}
+
+export function verifyTypography() {
+  return verifyStorybook(storybookSuites.typography);
+}
+
+export function verifyLogo() {
+  return verifyStorybook(storybookSuites.logo);
 }
 
 export function verifyAuthReadiness() {
