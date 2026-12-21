@@ -84,6 +84,15 @@ function measureWords(element: Element) {
   return words;
 }
 
+export function measureTextInsets(element: Element) {
+  const { left, right } = element.getBoundingClientRect();
+  const boxes = measureWords(element).map(({ box }) => box);
+  return {
+    left: roundToTenth(Math.min(...boxes.map((box) => box.left)) - left),
+    right: roundToTenth(right - Math.max(...boxes.map((box) => box.right))),
+  };
+}
+
 export function readTextLines(element: Element) {
   const wordsByTop = new Map<number, string[]>();
   for (const { word, box } of measureWords(element)) {

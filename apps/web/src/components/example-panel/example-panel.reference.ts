@@ -21,13 +21,15 @@ export const panelSizes = [
 export const smallestPanel = { width: 808, height: 640 } as const;
 
 export const contentBoxes = {
-  tag: { left: 64, top: 52, width: 72, height: 26 },
+  tag: { left: 64, top: 52, height: 26 },
   sentence: { left: 64, top: 90, width: 500, height: 68 },
   evidence: { left: 96, top: 490, width: 436, height: 72 },
   dot: { left: 530, top: 520, width: 12, height: 12 },
   line: { left: 538, top: 525, width: 42, height: 2 },
   finding: { left: 578, top: 448, width: 206, height: 157 },
 } as const;
+
+export const tagTextInsetsPx = { left: 12, right: 12 } as const;
 
 export const paperBox = { left: 64, top: 222, width: 500, height: 700 } as const;
 

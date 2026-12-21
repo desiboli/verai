@@ -13,6 +13,7 @@ import {
   findPart,
   measureBox,
   measureCushion,
+  measureTextInsets,
   readAccessibleContent,
   readRadiiPx,
   readShadows,
@@ -32,6 +33,7 @@ import {
   radiiPx,
   shadows,
   smallestPanel,
+  tagTextInsetsPx,
   textStyles,
   timeEntryRowHeightPx,
 } from "./example-panel.reference";
@@ -119,9 +121,10 @@ describe("at every size", () => {
       finding: findPart(panel, "example-finding"),
     };
     expect(measureBox(panel, panel)).toMatchObject(size);
-    expect(mapValues(measured, (part) => measureBox(part, panel))).toEqual(
+    expect(mapValues(measured, (part) => measureBox(part, panel))).toMatchObject(
       mapValues(contentBoxes, nearlyEqual),
     );
+    expect(measureTextInsets(measured.tag)).toEqual(nearlyEqual(tagTextInsetsPx));
   });
 
   it.each([...panelSizes, smallestPanel])(
