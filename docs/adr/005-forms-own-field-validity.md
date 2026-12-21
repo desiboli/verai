@@ -1,6 +1,6 @@
 # 005 — Forms own field validity, and Base UI Field only links the parts
 
-Proposed · 2026-12-20 · Decision owner: the user · Figma Inmatningsfält (node 4:85), screen 2.1 Logga in · Extends [ADR 002](002-storybook-component-workshop.md)
+Accepted · 2026-12-20 · Approved by the repository owner · Figma Inmatningsfält (node 4:85), screen 2.1 Logga in · Extends [ADR 002](002-storybook-component-workshop.md)
 
 ## Context
 
@@ -15,7 +15,7 @@ Reading Base UI's source shows more places that compute validity: blur in `onBlu
 - **Use Base UI `Form` for every form.** Its submit also commits native validity, so it shows the same state without Verai's message. The web app can't import `@base-ui/react` either.
 - **Let the form own validity (chosen).** Only the message a form passes to `Field` as `error` marks a text field invalid, and `Field` renders that message itself, so on an enabled field the two can't disagree. Other Base UI controls, such as Checkbox, get the same guard when a design uses them in a `Field`. `Input` blocks Base UI's Enter handler without preventing the native submit. It takes text-like types only, and it has no `required`, so a call site writes `aria-required`, and a `required` in a spread object is dropped. `Field` doesn't accept `validate`, `validationMode`, `validationDebounceTime` or `actionsRef`. `Input` renders `aria-invalid="false"` unless `Field`'s `error`, or outside `Field` the form, marks it invalid, even when a caller passes `aria-invalid={undefined}`, which overrides the browser's own result in the accessibility tree. The form sets `noValidate`, validates with its own schema and passes the message as `error`. `FieldError` is not exported.
 
-The architect chose the approach, including the single `error` prop after both reviewers showed that separate `invalid` and message inputs let a call site show a red field without text. The main session chose to drop `required` from `Input` rather than turn it into `aria-required` behind the call site's back, so the type says what the field does. The user approves or rejects this ADR.
+The architect chose the approach, including the single `error` prop after both reviewers showed that separate `invalid` and message inputs let a call site show a red field without text. The main session chose to drop `required` from `Input` rather than turn it into `aria-required` behind the call site's back, so the type says what the field does. The repository owner accepted this ADR on 2026-12-20.
 
 ## Consequences
 
