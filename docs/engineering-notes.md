@@ -32,4 +32,6 @@ The [Babel transform](../apps/native/babel-plugins/hermes-async-arrow-rest-param
 
 The [file hook](../.claude/hooks/files.ts) checks parent paths even when creating files, since a parent can point outside the checkout. It rejects links and skips filenames that a formatter could expand as globs. Never include event payloads in diagnostics. [Agent timing](../.claude/hooks/activity.ts) writes only to an existing, opted-in local file. The [session hook](../.claude/hooks/session.sh) reports missing tools without installing anything or loading application settings.
 
+The [dev script test](../tests/dev-script.test.ts) reads the plan from `vp run --dry-run`, which starts nothing but looks up every executable. CI has no Bun, so the test puts a stub named `bun` last in `PATH`.
+
 BuildKit mounts development secrets during install and build. The [server runtime](../apps/server/Dockerfile) runs as the image's unprivileged user. Keep [Better-T-Stack metadata](../bts.jsonc) for its add command.

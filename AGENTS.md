@@ -64,13 +64,13 @@ pnpm run test:unit      # Vitest via Vite+, accepts a test file and -t <name>
 pnpm run test:web       # browser checks of auth failures with synthetic responses
 pnpm run test:postgres  # isolated cluster via local PostgreSQL server tools
 pnpm run test:storybook # every story as a browser test with axe (needs Playwright Chromium, see README)
-pnpm run storybook      # component workshop at localhost:6006, not part of dev
+pnpm run storybook      # only the component workshop at localhost:6006, also part of dev
 pnpm run build:storybook # static Storybook in apps/storybook/storybook-static
 pnpm run check:backend  # Ruff format and lint, Pyright, import-linter and pytest
 pnpm run factory:plan   # preview specialist roles, e.g. append api figma
 pnpm run factory:verify list # choose a feature, then use show or run with its ID
 pnpm run factory:check  # check records, comments, workspace boundaries and runtime rules
-pnpm run dev            # all apps in parallel, FastAPI included (via uv)
+pnpm run dev            # web, server, FastAPI (via uv) and Storybook in parallel, not native
 pnpm run dev:web        # one app: also dev:server, dev:native
 pnpm run check          # format, lint and type checks for workspaces and tooling
 pnpm run format         # Vite+ format (writes files)

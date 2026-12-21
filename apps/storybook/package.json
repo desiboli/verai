@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vp run storybook",
     "storybook": "storybook dev --port 6006 --exact-port --host localhost --no-open --no-version-updates --disable-telemetry",
     "build-storybook": "storybook build --disable-telemetry --output-dir storybook-static",
     "test": "vitest run",

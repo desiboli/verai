@@ -16,7 +16,7 @@ The scaffold's login, theme and default tokens predate the design. Check a compo
 
 Shared primitives live in `packages/ui/src/components/<name>.tsx`. Their stories live in `apps/storybook/src/components/<name>.stories.tsx` and import the component through `@verai/ui/components/<name>`, the same export the web app uses. Storybook never holds its own copy of a component or its styles, and it runs without the auth service, the backend or a database.
 
-- `pnpm run storybook` starts Storybook at [localhost:6006](http://localhost:6006). `pnpm run dev` does not start it.
+- `pnpm run storybook` starts only Storybook, at [localhost:6006](http://localhost:6006). `pnpm run dev` starts it together with the other apps.
 - `pnpm run build:storybook` writes the static site to `apps/storybook/storybook-static`, which git ignores.
 - `pnpm run test:storybook` runs two Vitest projects in headless Chromium. `stories` turns every story into a test: it renders, runs its play function and passes axe. `interactions` runs `src/**/*.test.tsx`, which render a composed story and drive it with Playwright's real pointer and keyboard. A play function's simulated events never set `:hover` or `:active`, and `:focus-visible` after them depends on the browser's heuristics, so hover, pressed and focus colors are asserted there, with the real mouse, keyboard and Tab.
 
