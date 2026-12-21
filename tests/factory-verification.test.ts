@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { afterEach, expect, test } from "vite-plus/test";
 import { componentFeatureIds, loadCatalog } from "../scripts/factory-catalog.ts";
-import { storybookSuites } from "../scripts/factory-checks.ts";
+import { storybookSuites, webBrowserSuites } from "../scripts/factory-checks.ts";
 import { rehearseInvoice } from "../scripts/rehearse-invoice.ts";
 
 const scripts: Record<string, string> = JSON.parse(readFileSync("package.json", "utf8")).scripts;
@@ -337,6 +337,30 @@ test("every Storybook story and test file runs in the verification of a catalog 
     .map((path) => `src/${path}`);
   expect(storybookFiles).toContain("src/components/input.validity.test.tsx");
   expect(verifiedFiles).toEqual(expect.arrayContaining(storybookFiles));
+});
+
+test("every browser test file in the web app runs in the verification of a browser feature", () => {
+  const browserFeatures = loadCatalog().features.filter(({ coverage }) => coverage === "browser");
+  const browserFeatureIds = browserFeatures.map(({ id }) => id);
+  expect(webBrowserSuites).toMatchObject(
+    Object.fromEntries(browserFeatureIds.map((id) => [id, expect.any(Array)])),
+  );
+  expect(Object.keys(webBrowserSuites).sort()).toEqual(browserFeatureIds.sort());
+  const browserFiles = readdirSync("apps/web/src", { recursive: true })
+    .map((path) => `apps/web/src/${String(path).split(sep).join("/")}`)
+    .filter((path) => path.endsWith(".browser.tsx"));
+  expect(browserFiles).toContain("apps/web/src/components/auth.browser.tsx");
+  expect(Object.values(webBrowserSuites).flat()).toEqual(expect.arrayContaining(browserFiles));
+  expect(browserFeatures.flatMap(({ sources }) => sources)).toEqual(
+    expect.arrayContaining(browserFiles),
+  );
+  const plan = spawnSync(process.execPath, ["scripts/factory-plan.ts", "frontend"], {
+    encoding: "utf8",
+  });
+  expect(plan.status).toBe(0);
+  expect(JSON.parse(plan.stdout).verification.features).toEqual(
+    expect.arrayContaining(browserFeatureIds),
+  );
 });
 
 test("auth and frontend work select the browser error paths and live guard files", () => {

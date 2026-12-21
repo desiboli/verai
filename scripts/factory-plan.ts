@@ -50,6 +50,7 @@ const verification = {
     ...(has("auth") ? ["auth-readiness"] : []),
     ...(frontend ? componentFeatureIds : []),
     ...(has("auth") || frontend ? ["web-auth"] : []),
+    ...(frontend ? ["example-panel"] : []),
     ...(has("invoice") ? ["invoice-review"] : []),
   ],
   corrections: correctionsPath,

@@ -27,6 +27,8 @@
   --destructive: #cc3a29;
   --destructive-ink: #932618;
   --evidence: #f7cf47;
+  --decision: #bda4f4;
+  --verai: #86cfea;
   --border: oklch(0.922 0 0);
   --input: #888174;
   --placeholder: #746e63;
@@ -88,6 +90,8 @@
   --text-body-md--line-height: 1.375rem;
   --text-body-sm: 0.8125rem;
   --text-body-sm--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
   --text-display-xl: 4.25rem;
   --text-display-xl--line-height: 4.125rem;
   --text-display-xl--letter-spacing: -0.035em;
@@ -96,6 +100,12 @@
   --text-heading-lg--line-height: 2.125rem;
   --text-heading-lg--letter-spacing: -0.02em;
   --text-heading-lg--font-weight: 600;
+  --text-number-md: 1.375rem;
+  --text-number-md--line-height: 1.625rem;
+  --text-number-md--letter-spacing: -0.015em;
+  --text-number-md--font-weight: 600;
+  --shadow-paper: 0 1px 2px #1a1a1f0f, 0 8px 28px #1a1a1f1a;
+  --shadow-float: 0 18px 48px -6px #1a1a1f2e;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -114,6 +124,8 @@
   --color-placeholder: var(--placeholder);
   --color-border: var(--border);
   --color-evidence: var(--evidence);
+  --color-decision: var(--decision);
+  --color-verai: var(--verai);
   --color-destructive: var(--destructive);
   --color-destructive-ink: var(--destructive-ink);
   --color-accent-foreground: var(--accent-foreground);
@@ -133,8 +145,8 @@
   --color-background: var(--background);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);

@@ -2,6 +2,7 @@ import { loadCatalog } from "./factory-catalog.ts";
 import {
   verifyAuthReadiness,
   verifyButton,
+  verifyExamplePanel,
   verifyFactory,
   verifyHealth,
   verifyInputField,
@@ -17,6 +18,7 @@ const drivers = {
   "auth-readiness": verifyAuthReadiness,
   "backend-health": verifyHealth,
   "web-auth": verifyWebAuth,
+  "example-panel": verifyExamplePanel,
   button: verifyButton,
   "sign-in-button": verifySignInButton,
   "input-field": verifyInputField,
