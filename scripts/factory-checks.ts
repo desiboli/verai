@@ -87,6 +87,10 @@ export const storybookSuites = {
     { file: "src/components/button.stories.tsx", project: "stories (chromium)" },
     { file: "src/components/button.test.tsx", project: "interactions (chromium)" },
   ],
+  "sign-in-button": [
+    { file: "src/components/sign-in-button.stories.tsx", project: "stories (chromium)" },
+    { file: "src/components/sign-in-button.test.tsx", project: "interactions (chromium)" },
+  ],
   "input-field": [
     { file: "src/components/input.stories.tsx", project: "stories (chromium)" },
     { file: "src/components/input.test.tsx", project: "interactions (chromium)" },
@@ -105,6 +109,10 @@ function verifyStorybook(suites: { file: string; project: string }[]) {
 
 export function verifyButton() {
   return verifyStorybook(storybookSuites.button);
+}
+
+export function verifySignInButton() {
+  return verifyStorybook(storybookSuites["sign-in-button"]);
 }
 
 export function verifyInputField() {

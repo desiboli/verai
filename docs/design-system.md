@@ -52,6 +52,12 @@ Two Knapp behaviors come from the user, not from Figma (2026-12-19), and follow 
 
 Figma's Nedtryckt cells show no movement, so the Overview's Nedtryckt column sits 1px lower than Figma by design. The shift has one cost, the same as in shadcn: a press on the button's top pixel row can lose its click, because the button moves away from the pointer before the mouse is released. The product owner decides whether Knapp in Figma gets the shift or the code drops it, and whether the hit area should grow 1px upward while pressed.
 
+Inloggningsknapp (node 21:1320) is `SignInButton` from `@verai/ui/components/sign-in-button`. It is Knapp Sekundär with the provider's logo before the label, 50px high with a 10px gap, where Knapp has 44 and 8. Figma draws only the rest state, so hover, pressed, focus and disabled come from Knapp. It is always `type="button"`, so it never submits the form around it.
+
+- `provider` picks the logo, and the screen writes the label. The label must name the provider, because the logo is hidden from screen readers.
+- The container decides the width: `flex-1` on each button in a row, `w-full` in a column.
+- The Microsoft and Google logos are SVG files in `packages/ui/src/assets`, exported from Figma. Figma's component description says the logos follow Microsoft's and Google's own colors, so they use neither color tokens nor lucide icons. Never recolor or redraw them.
+
 Inmatningsfält (node 4:85) brought `--input`, `--muted-foreground` and `--destructive` from Figma, and the new `--placeholder` and `--destructive-ink`. `text-muted-foreground` now reaches about 8.3:1 on `--muted`, which closes the earlier gap below WCAG AA. The new values also change the light borders of Checkbox, Textarea and InputGroup, the secondary text in other scaffold components and Button's destructive variant, none of which has a Figma node yet. The dark theme defines neither `--placeholder` nor `--destructive-ink`, so it falls back to the light values.
 
 Use the field as `Field`, `FieldLabel` and `Input` from `@verai/ui/components/field` and `@verai/ui/components/input`. A form passes its message to `Field` as `error`. `Field` then marks the input invalid, renders the message below it, and Base UI links the label and the message to the input. `Field` never marks a field invalid without showing its message. A form that uses the field follows these rules ([ADR 005](adr/005-forms-own-field-validity.md)):

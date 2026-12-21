@@ -4,6 +4,7 @@ import {
   describeBorder,
   describeOutline,
   formatBorder,
+  getLabelBox,
   measureSmallestRadiusPx,
   measureUnpaintedEdgePx,
   parsePx,
@@ -60,16 +61,6 @@ const staticStates = ["Vila", "Inaktiv"] as const satisfies readonly FigmaButton
 type StaticState = (typeof staticStates)[number];
 const isStaticState = (column: string): column is StaticState =>
   staticStates.some((state) => state === column);
-
-function getLabelBox(button: HTMLElement) {
-  const label = Array.from(button.childNodes).find(
-    (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
-  );
-  if (!label) throw new Error(`The button "${button.textContent}" has no label text.`);
-  const range = document.createRange();
-  range.selectNodeContents(label);
-  return range.getBoundingClientRect();
-}
 
 function getIconBox(button: HTMLElement) {
   const icon = button.querySelector("svg");

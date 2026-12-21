@@ -11,12 +11,8 @@ import {
 } from "@verai/ui/components/dropdown-menu";
 
 import type { ReducedMotionPreference } from "../testing/browser-commands";
-import {
-  describeOutline,
-  finishTransitions,
-  formatOutline,
-  roundPx,
-} from "../testing/computed-style";
+import { describeOutline, formatOutline, roundPx } from "../testing/computed-style";
+import { readPressedState, readSurface, readVerticalShiftPx } from "../testing/interaction-state";
 import {
   cellLabel,
   findOverviewButton,
@@ -42,25 +38,6 @@ async function renderOverview() {
   const caption = screen.getByText(overviewCaption);
   await userEvent.hover(caption);
   return { cells: getOverviewCells(table), caption };
-}
-
-function readSurface(button: HTMLButtonElement) {
-  finishTransitions(button);
-  const style = getComputedStyle(button);
-  return { backgroundColor: style.backgroundColor, textColor: style.color };
-}
-
-function readVerticalShiftPx(element: HTMLElement, restTop: number) {
-  finishTransitions(element);
-  return roundPx(element.getBoundingClientRect().top - restTop);
-}
-
-function readPressedState(button: HTMLButtonElement, restTop: number) {
-  return {
-    isPressed: button.matches(":active"),
-    backgroundColor: readSurface(button).backgroundColor,
-    verticalShiftPx: readVerticalShiftPx(button, restTop),
-  };
 }
 
 function readMenuTriggerAtPress(trigger: HTMLElement, restTop: number) {

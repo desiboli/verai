@@ -10,6 +10,7 @@ import {
   readFirstFontFamily,
   roundPx,
 } from "../testing/computed-style";
+import { prefixKeys, type Measurement } from "../testing/measurement";
 import {
   figmaInputError,
   figmaInputField,
@@ -98,9 +99,6 @@ function getTextBox(nodes: Text[]) {
 
 const formatSize = (box: DOMRect) => `${roundPx(box.width)} × ${roundPx(box.height)}`;
 
-type MeasuredValue = string | number | boolean;
-export type Measurement = Record<string, MeasuredValue>;
-
 function readText(style: CSSStyleDeclaration) {
   return {
     fontSizePx: parsePx(style.fontSize),
@@ -108,12 +106,6 @@ function readText(style: CSSStyleDeclaration) {
     fontWeight: style.fontWeight,
     color: style.color,
   };
-}
-
-function prefixKeys(prefix: string, values: Measurement): Measurement {
-  return Object.fromEntries(
-    Object.entries(values).map(([property, measured]) => [`${prefix} · ${property}`, measured]),
-  );
 }
 
 function measureLabel(label: HTMLElement, input: HTMLElement): Measurement {

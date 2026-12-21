@@ -25,5 +25,6 @@ These rules cover the shared UI package `packages/ui` and every screen built fro
 - The components are shadcn/ui in the `base-lyra` style, built on Base UI (`@base-ui/react`), not Radix. Add one from the repo root with `pnpm dlx shadcn@latest add <name> -c packages/ui`.
 - Use the semantic color tokens in `packages/ui/src/styles/globals.css` (`bg-primary`, `text-muted-foreground` and the rest) and Tailwind's spacing scale. Never hard-code colors or use arbitrary values like `p-[13px]`.
 - Merge classes with `cn` from `@verai/ui/lib/utils`, and take icons from lucide-react.
+- Microsoft's and Google's logos are the exception to the rules on color tokens and lucide-react. They are SVG files in `packages/ui/src/assets`, exported from Figma, and keep each company's own colors. Never recolor or redraw them.
 - Meet WCAG AA contrast.
 - `packages/ui` renders DOM elements, so `apps/native` must not import it.
