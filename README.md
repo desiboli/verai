@@ -43,11 +43,11 @@ After the workflow first runs on GitHub, require the `verify` job from `Quality`
 
 Use Bun for the auth service and configure local development with synthetic data following the committed app schemas. Use a disposable Postgres database for auth development. Agents must ask before applying migrations or pushing a schema. See [database rules](.claude/rules/database.md).
 
-`pnpm run dev` starts all apps. The [web app](http://localhost:3001) uses the [auth service](http://localhost:3000). The [FastAPI backend](apps/backend/README.md) runs on port 8000. Expo is outside the MVP.
+`pnpm run dev` starts the web app, the auth service, the backend and Storybook. The [web app](http://localhost:3001) uses the [auth service](http://localhost:3000). The [FastAPI backend](apps/backend/README.md) runs on port 8000 and [Storybook](http://localhost:6006) on port 6006. If one of them exits with an error, the others stop too. Storybook and the backend do that when their port is taken. The web app moves to the next free port instead, and the auth service keeps running without answering. Expo is outside the MVP, so start it on its own with `pnpm run dev:native`.
 
 ## Storybook
 
-Storybook in `apps/storybook` is where the shared components in `packages/ui` are built and documented against Figma. It needs no auth service, backend or database, and `pnpm run dev` does not start it.
+Storybook in `apps/storybook` is where the shared components in `packages/ui` are built and documented against Figma. It needs no auth service, backend or database. `pnpm run dev` starts it with the other apps, and `pnpm run storybook` starts it alone.
 
 ```bash
 pnpm run storybook        # http://localhost:6006
@@ -136,7 +136,7 @@ verai/
 
 ## Available Scripts
 
-- `pnpm run dev`: Start all applications in development mode
+- `pnpm run dev`: Start web, server, backend and Storybook in development mode
 - `pnpm run build`: Build all applications
 - `pnpm run dev:web`: Start only the web application
 - `pnpm run storybook`: Start Storybook at http://localhost:6006

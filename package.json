@@ -7,7 +7,7 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "vp run -r --parallel dev",
+    "dev": "vp run --parallel --filter '!native' dev",
     "build": "vp run -r build",
     "check-types": "vp run -r check-types",
     "check": "pnpm run factory:check && vp run -r check-types && vp check --deny-warnings && tsc -p tsconfig.tools.json --noEmit",
