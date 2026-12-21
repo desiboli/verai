@@ -4,7 +4,7 @@ Verai helps reviewers compare inbound construction invoices with agreements and 
 
 ## First local check
 
-Use Node 24, pnpm 12.29.0 (pinned in `package.json`) and uv with Python 3.12. Run from the repository root on macOS or Linux. The checks use synthetic data and do not require a live database or model credentials.
+Use Node 24, pnpm 12.29.0, uv with Python 3.12 and PostgreSQL server tools on macOS or Linux. The full gate finds `initdb` and `pg_ctl` through `pg_config --bindir`. It starts a disposable cluster on a private Unix socket with synthetic data. No running database or model credentials are required.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -12,7 +12,7 @@ pnpm --filter @verai/storybook exec playwright install --only-shell chromium  # 
 VITE_SERVER_URL=http://localhost:3000 pnpm run quality
 ```
 
-The public URL supplies the web build when no local configuration exists. [Quality](.github/workflows/quality.yml) runs the same command on pull requests, merge groups and pushes to main. It checks formatting, lint, types, unit tests, Storybook component tests in headless Chromium, Python imports and builds, including the static Storybook. See [test selection](docs/testing-strategy.md) for what still needs separate evidence.
+The public URL supplies the web build when no local configuration exists. [Quality](.github/workflows/quality.yml) runs the same command on pull requests, merge groups and pushes to main. It checks factory policies, formatting, type-aware lint, types, schema drift and builds. It runs unit, web, Storybook, backend and PostgreSQL tests. See [test selection](docs/testing-strategy.md) for what still needs separate evidence.
 
 ## Working with AI
 
@@ -31,7 +31,7 @@ Open the root in Claude Code. Check `/agents`, `/skills` and `/hooks` after revi
 
 Preview roles without an AI call with `pnpm run factory:plan api figma`. [CLAUDE.md](CLAUDE.md) lists all labels. The coordinator delegates work and verifies the handoffs. Publication needs an explicit request. No background job watches Linear. Check access to Linear team VER, the approved Figma node and GitHub separately before relying on live integrations. Keep credentials outside the repo.
 
-The [factory guide](docs/factory.md) explains the feature map, correction records and comment policy. Try `pnpm run factory:verify show backend-health` and `pnpm run factory:verify run backend-health` for a real API check. Use `pnpm run factory:verify rehearse invoice-review` for synthetic evidence only. `pnpm run factory:check` validates the records and scans authored sources for comments as part of the shared gate. See the [engineering notes](docs/engineering-notes.md) for implementation rationale.
+The [factory guide](docs/factory.md) explains the feature map, corrections and automatic guardrails. Try `pnpm run factory:verify show backend-health` and `pnpm run factory:verify run backend-health` for a real API check. Use `pnpm run factory:verify rehearse invoice-review` for synthetic evidence only. `pnpm run factory:check` checks the records, comment policy, workspace imports and runtime restrictions as part of the shared gate. See the [engineering notes](docs/engineering-notes.md) for implementation rationale.
 
 Claude's [file hooks](.claude/hooks/files.ts) guard direct file operations and format the edited file. They deny hard-linked files, which can include files in package caches. Edits to checks or common suppressions prompt for review. Hooks cannot isolate shell commands or external tools. The delivery guard applies to competing Skill calls when the feature workflow is active.
 
@@ -142,6 +142,8 @@ verai/
 - `pnpm run storybook`: Start Storybook at http://localhost:6006
 - `pnpm run build:storybook`: Build the static Storybook
 - `pnpm run test:storybook`: Run every story as a browser test with accessibility checks
+- Run `pnpm run test:web` for web authentication failures in Chromium.
+- Run `pnpm run test:postgres` for isolated PostgreSQL row security checks.
 - `pnpm run dev:server`: Start only the server
 - `pnpm run check-types`: Check TypeScript types across all apps
 - `pnpm run dev:native`: Start the React Native/Expo development server
@@ -161,4 +163,4 @@ verai/
 
 ## Better Auth Schema Generation
 
-After changing auth plugins or schema options, run `pnpm run auth:generate` from the project root. The script runs the Better Auth CLI through `varlock run` from the owning app directory, loading the auth instance from `src/services.ts`. Review the schema changes, then use your ORM's migration workflow to apply them.
+After changing auth plugins or schema options, run `pnpm run auth:generate` at the root and review the diff. The [generator](scripts/auth-schema.ts) uses the catalog version of the Better Auth CLI and [shared auth settings](packages/auth/src/config.ts) with synthetic values and no database connection. A cold CLI cache needs npm registry access. `pnpm run auth:check` compares the result without overwriting tracked files. When the tables change, run `pnpm run db:generate` and review the migration before applying it.

@@ -27,15 +27,13 @@ function generateSchema() {
   try {
     const config = `
 import { randomUUID } from "node:crypto";
-import { createAuth } from ${JSON.stringify(resolve("packages/auth/src/index.ts"))};
-import { createDb } from ${JSON.stringify(resolve("packages/db/src/index.ts"))};
+import { configureAuth } from ${JSON.stringify(resolve("packages/auth/src/config.ts"))};
 
-const db = createDb({ DATABASE_URL: "postgresql://test@db.invalid/verai" });
-export const auth = createAuth({
+export const auth = configureAuth({
   BETTER_AUTH_URL: "https://auth.example.invalid",
   BETTER_AUTH_SECRET: randomUUID(),
   CORS_ORIGIN: "https://app.example.invalid",
-}, db);
+}, {});
 `;
     writeFileSync(join(directory, "auth.ts"), config);
     pnpm(directory, [

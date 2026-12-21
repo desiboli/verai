@@ -31,7 +31,9 @@
       "apps/backend/tests/test_module_boundaries.py",
       "apps/backend/tests/test_suite_policy.py",
       "tests/vite-guardrails.test.ts",
-      "vite.config.ts"
+      "vite.config.ts",
+      "packages/auth/src/config.ts",
+      "apps/backend/tests/postgres_isolation.py"
     ]
   },
   {
@@ -75,7 +77,8 @@
       "apps/server/src/readiness.test.ts",
       "apps/server/src/index.ts",
       "packages/auth/src/index.ts",
-      "apps/server/src/request-logging.test.ts"
+      "apps/server/src/request-logging.test.ts",
+      "packages/auth/src/config.ts"
     ]
   },
   {

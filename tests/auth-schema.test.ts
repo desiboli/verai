@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import {
+  cpSync,
   linkSync,
   mkdirSync,
   mkdtempSync,
@@ -41,7 +42,7 @@ esac`,
       env: { PATH: cwd },
     });
   }
-  return { schema, run };
+  return { cwd, schema, run };
 }
 
 test("the schema check reports drift without rewriting until regeneration", () => {
@@ -83,4 +84,13 @@ test("regeneration preserves an edit made while the CLI is running", () => {
   writeFileSync(schema, "initial");
   expect(run("generate").status).toBe(1);
   expect(readFileSync(schema, "utf8")).toBe("changed");
+});
+
+test("generation can load auth settings with no generated tables or database connection", () => {
+  const { cwd, schema, run } = schemaFixture(`"${process.execPath}" "$5" || exit 1`);
+  const auth = join(cwd, "packages/auth");
+  cpSync("packages/auth/src", join(auth, "src"), { recursive: true });
+  symlinkSync(resolve("packages/auth/node_modules"), join(auth, "node_modules"), "dir");
+  expect(run("generate").status).toBe(0);
+  expect(readFileSync(schema, "utf8")).toBe("export const user = {};\n");
 });
