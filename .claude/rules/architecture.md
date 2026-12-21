@@ -38,7 +38,7 @@ The backend is one package, `verai`, with one folder per module in `apps/backend
   - Each table in `app` belongs to one module, and only that module reads or writes it.
 - Domain modules never import each other in a cycle. When two seem to need each other, move the shared part into the lower one, or pass the data in as arguments.
 - `api` and `workflows` sit on top, and no module imports them. They stay thin: they take the input, call module services through `api.py` and return the result. No business rules or queries go there.
-- `uv run lint-imports` enforces layer direction, declared module names and cycles between top-level modules. Put an `__init__.py` in every Python package. Check public `api.py` imports, table ownership and thin handlers during review. The layer contracts alone cannot establish those properties.
+- `uv run lint-imports` enforces layer direction, declared module names and cycles between top-level modules. Put an `__init__.py` in every Python package. [Architecture tests](../../apps/backend/tests/test_module_boundaries.py) also check direct `api.py` imports, SDK placement and document engine I/O. Review indirect calls, table ownership and handler responsibilities.
 
 ## Patterns to use
 

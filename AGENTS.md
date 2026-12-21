@@ -59,15 +59,17 @@ Run these from the repo root. See `README.md` for tool versions and setup.
 
 ```bash
 pnpm install --frozen-lockfile  # postinstall also regenerates env types
-pnpm run quality        # same gate as CI, includes the builds and all three test suites
+pnpm run quality        # same gate as CI, including schema drift, all suites and builds
 pnpm run test:unit      # Vitest via Vite+, accepts a test file and -t <name>
+pnpm run test:web       # browser checks of auth failures with synthetic responses
+pnpm run test:postgres  # isolated cluster via local PostgreSQL server tools
 pnpm run test:storybook # every story as a browser test with axe (needs Playwright Chromium, see README)
 pnpm run storybook      # component workshop at localhost:6006, not part of dev
 pnpm run build:storybook # static Storybook in apps/storybook/storybook-static
 pnpm run check:backend  # Ruff format and lint, Pyright, import-linter and pytest
 pnpm run factory:plan   # preview specialist roles, e.g. append api figma
 pnpm run factory:verify list # choose a feature, then use show or run with its ID
-pnpm run factory:check  # check feature and correction records and the comment ban
+pnpm run factory:check  # check records, comments, workspace boundaries and runtime rules
 pnpm run dev            # all apps in parallel, FastAPI included (via uv)
 pnpm run dev:web        # one app: also dev:server, dev:native
 pnpm run check          # format, lint and type checks for workspaces and tooling
@@ -75,6 +77,7 @@ pnpm run format         # Vite+ format (writes files)
 pnpm run check-types    # tsc in every workspace (also runs a web build)
 pnpm run build          # build all apps
 pnpm run db:generate    # create a SQL migration from Drizzle schema changes
+pnpm run auth:check     # compare generated Better Auth tables without writing them
 pnpm run auth:generate  # regenerate the Better Auth tables after auth config changes
 pnpm run env:generate   # regenerate env types after you edit a .env.schema
 ```

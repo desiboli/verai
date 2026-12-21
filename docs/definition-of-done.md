@@ -27,8 +27,8 @@ A change is done when every item below that applies to it holds. Agents report a
 
 Run `pnpm run quality` at the root on the final revision. Confirm the results of every step.
 
-- [ ] `pnpm run check`, `pnpm run test:unit`, `pnpm run test:storybook`, `pnpm run build` and `pnpm run build:storybook` pass.
-- [ ] `pnpm run check:backend` passes Ruff formatting and lint, Pyright, import-linter and pytest. No tests collected is a failure.
+- [ ] `pnpm run check`, `pnpm run auth:check`, `pnpm run test:unit`, `pnpm run test:web`, `pnpm run test:storybook`, `pnpm run build` and `pnpm run build:storybook` pass.
+- [ ] `pnpm run check:backend` passes Ruff formatting and lint, Pyright, import-linter and pytest. The separate `pnpm run test:postgres` passes. An empty suite, a skipped test or an expected failure blocks the full gate.
 - [ ] Relevant contract, isolation, replay, browser, accessibility and evaluation evidence is present. See [test selection](testing-strategy.md). Identify missing checks explicitly.
 - [ ] `pnpm run factory:check` passes. Affected [feature entries](feature-map.json) match the implementation. Record each driver, observable outcome and counterexample. List rehearsals and unavailable product checks separately.
 
