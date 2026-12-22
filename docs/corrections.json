@@ -9,6 +9,15 @@
     "regression": "tests/hooks.test.ts"
   },
   {
+    "id": "keep-guards-independent",
+    "feature": "factory",
+    "pattern": "A guard stops guarding when a module it loads fails.",
+    "prevention": "Decide denials before loading other modules. If a later module fails, ask for review so the module can still be repaired.",
+    "layer": "workflow",
+    "guard": ".claude/hooks/files.ts",
+    "regression": "tests/hooks.test.ts"
+  },
+  {
     "id": "prevent-workaround-comments",
     "feature": "factory",
     "pattern": "A workaround can become precedent when a comment justifies keeping it.",

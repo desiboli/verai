@@ -5,6 +5,7 @@ function testModifier(node: unknown): string | undefined {
   if (node.type === "Identifier" && "name" in node && typeof node.name === "string")
     return node.name;
   if (node.type === "CallExpression" && "callee" in node) return testModifier(node.callee);
+  if ("expression" in node) return testModifier(node.expression);
   if (node.type !== "MemberExpression" || !("object" in node) || !("property" in node)) return;
   const owner = testModifier(node.object);
   const property = node.property;
@@ -20,19 +21,18 @@ function suppressions(path: string, source: string) {
   const parsed = parseSync(path, source);
   if (parsed.errors.length) throw new Error("Cannot parse source");
   const matches = parsed.comments
-    .map(({ value }) => value.trim())
-    .filter((comment) =>
-      /^(?:\/?\s*@ts-(?:ignore|nocheck|expect-error)|oxlint-disable|eslint-disable)\b/.test(
-        comment,
-      ),
+    .flatMap(({ value }) => value.split("\n"))
+    .map((line) => line.trim())
+    .filter((line) =>
+      /^[\s/*]*(?:@ts-(?:ignore|nocheck|expect-error)|oxlint-disable|eslint-disable)\b/.test(line),
     );
   function visit(node: unknown) {
     if (!node || typeof node !== "object") return;
-    if ("type" in node && node.type === "CallExpression" && "callee" in node) {
-      const call = testModifier(node.callee);
+    if ("type" in node && (node.type === "CallExpression" || node.type === "MemberExpression")) {
+      const modifier = testModifier(node);
       if (
-        call &&
-        /^(?:test|it|describe|suite)(?:\.\w+)*\.(?:only|skip|skipIf|runIf)\b/.test(call) &&
+        modifier &&
+        /^(?:test|it|describe|suite)(?:\.\w+)*\.(?:only|skip|skipIf|runIf)\b/.test(modifier) &&
         "start" in node &&
         typeof node.start === "number" &&
         "end" in node &&

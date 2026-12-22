@@ -106,6 +106,10 @@ async function changeReview(path: string, target: string, tool: string, input: E
 export async function reviewReason(path: string, target: string, tool: string, input: Edit) {
   if (path.startsWith("scripts/quality/"))
     return "Skriptet ingår i projektets kvalitetskontroller.";
+  if (path === "scripts/factory-plan.ts" || path === "docs/factory.md")
+    return "Filen avgör ändringars risknivå och vilka granskningar de kräver.";
+  if (path === "pnpm-workspace.yaml")
+    return "Filen styr beroendenas versioner och vilka installationsskript som får köras.";
   if (path.startsWith(".github/workflows/"))
     return "Ändringen påverkar projektets CI-arbetsflöden.";
   if (
@@ -123,9 +127,5 @@ export async function reviewReason(path: string, target: string, tool: string, i
     )
   )
     return "Konfigurationen styr beroenden, byggsteg eller vilka kontroller som körs.";
-  try {
-    return await changeReview(path, target, tool, input);
-  } catch {
-    return "Det gick inte att analysera ändringen säkert. Granska den manuellt.";
-  }
+  return changeReview(path, target, tool, input);
 }

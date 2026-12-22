@@ -2,8 +2,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 
-import { reviewReason } from "./review.ts";
-
 const root = resolve(import.meta.dirname, "../..");
 
 function decide(permissionDecision: "deny" | "ask", permissionDecisionReason: string) {
@@ -50,6 +48,15 @@ function formatFile(target: string) {
     console.log(JSON.stringify({ systemMessage: "Formatting failed. Run the project checks." }));
 }
 
+async function askReason(path: string, target: string, tool: string, input: object) {
+  try {
+    const { reviewReason } = await import("./review.ts");
+    return await reviewReason(path, target, tool, input);
+  } catch {
+    return "Det gick inte att analysera ändringen säkert. Granska den manuellt.";
+  }
+}
+
 async function checkFile() {
   const event = JSON.parse(readFileSync(0, "utf8"));
   const file = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
@@ -79,12 +86,7 @@ async function checkFile() {
     return;
   }
   if (before) {
-    const reason = await reviewReason(
-      path.toLowerCase(),
-      target,
-      event.tool_name,
-      event.tool_input,
-    );
+    const reason = await askReason(path.toLowerCase(), target, event.tool_name, event.tool_input);
     if (reason) decide("ask", reason);
     return;
   }

@@ -60,9 +60,11 @@ The registry rejects commands, arbitrary options, duplicate entries and mismatch
 
 Ordinary scripts, reference examples and feature descriptions use normal session permissions. Adding a valid suite or extending its test list needs no additional hook approval. Removing a suite, changing its coverage or dropping a test asks for review. Review the registry diff for lost coverage in every delivery, including edits made outside Claude's file tools.
 
-The hook protects `scripts/quality/`, project instructions, CI, readiness and completion criteria, environment schemas and tool configuration. It compares package manifests and allows changes to description, keywords, authorship, license, homepage, issue tracker, repository and funding metadata. Scripts, dependencies and other settings require review.
+The hook protects `scripts/quality/`, the [planner](../scripts/factory-plan.ts), the risk policy (this file), project instructions, CI, readiness and completion criteria, environment schemas, tool configuration and `pnpm-workspace.yaml`. It compares package manifests and allows changes to description, keywords, authorship, license, homepage, issue tracker, repository and funding metadata. Scripts, dependencies and other settings require review.
 
 The hook parses JavaScript, TypeScript and Python to distinguish test restrictions and suppression directives from example strings. An ambiguous edit or unavailable parser requires review. This check covers common syntax. The full test runners still reject incomplete suites.
+
+If the review module can't load, deny rules still apply and every other edit asks for review.
 
 ## Turn corrections into checks
 

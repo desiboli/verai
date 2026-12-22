@@ -47,6 +47,21 @@ function runHook(event: string, tool: string, input: object) {
   return result.stdout.trim() ? JSON.parse(result.stdout).hookSpecificOutput : undefined;
 }
 
+function hooksCopy() {
+  const cwd = mkdtempSync(join(tmpdir(), "verai-clean-checkout-"));
+  temporary.push(cwd);
+  cpSync(".claude/hooks", join(cwd, ".claude/hooks"), { recursive: true });
+  return cwd;
+}
+
+function runCopiedHook(cwd: string, tool_name: string, tool_input: object) {
+  return spawnSync(process.execPath, [".claude/hooks/files.ts"], {
+    cwd,
+    input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name, tool_input }),
+    encoding: "utf8",
+  });
+}
+
 test.each([
   ["Read", ".env"],
   ["Edit", "apps/backend/.env.production"],
@@ -63,6 +78,23 @@ test.each([
   });
 });
 
+test.each([
+  ["Read", "apps/backend/.env.production", "deny"],
+  ["Write", ".env.local", "deny"],
+  ["Edit", "apps/web/src/routeTree.gen.ts", "deny"],
+  ["Read", "apps/web/src/main.tsx", undefined],
+  ["Edit", ".claude/hooks/review.ts", "ask"],
+  ["Edit", "apps/web/src/main.tsx", "ask"],
+])("with a broken review module, %s of %s gives the decision %s", (tool, file_path, expected) => {
+  const cwd = hooksCopy();
+  writeFileSync(join(cwd, ".claude/hooks/review.ts"), "export function reviewReason( {");
+  const { status, stdout } = runCopiedHook(cwd, tool, { file_path });
+  const decision = stdout.trim()
+    ? JSON.parse(stdout).hookSpecificOutput.permissionDecision
+    : undefined;
+  expect({ status, decision }).toEqual({ status: 0, decision: expected });
+});
+
 test("schema reads and ordinary source edits keep the existing permission checks", () => {
   expect(runHook("PreToolUse", "Read", { file_path: "apps/web/.env.schema" })).toBeUndefined();
   expect(runHook("PreToolUse", "Edit", { file_path: "apps/web/src/main.tsx" })).toBeUndefined();
@@ -73,7 +105,8 @@ test.each([
   "docs/corrections.json",
   "docs/definition-of-invoice.md",
   "docs/reference-implementations.md",
-  "scripts/factory-plan.ts",
+  "docs/testing-strategy.md",
+  "apps/web/src/factory-plan.ts",
   "scripts/export-report.ts",
   "scripts/check-export.ts",
 ])("leaves ordinary changes to %s to the existing permission checks", (file_path) => {
@@ -86,11 +119,26 @@ test.each([
   ["tests/check.test.ts", 'test.skip("required evidence", () => {})'],
   ["scripts/export-report.ts", 'test.skip("required evidence", () => {})'],
   ["tests/example.test.ts", 'it.only("example", () => {})'],
-  ["apps/backend/tests/test_access.py", "@pytest.mark.skip"],
+  ["apps/backend/tests/test_access.py", "@pytest.mark.skip\ndef test_example(): pass"],
   ["tests/example.py", 'pytest.skip("example")'],
   ["apps/web/src/main.tsx", "// @ts-nocheck"],
   ["example.ts", "/// @ts-ignore\nconst value: number = 'text';"],
   ["apps/backend/src/verai/api/router.py", "import unused  # noqa"],
+  ["tests/skip-alias.test.ts", "const run = process.env.CI ? test.skip : test;"],
+  ["tests/skip-each-template.test.ts", 'test.skip.each`value\n${1}`("example", () => {});'],
+  ["tests/skip-in-parentheses.test.ts", '(test.skip)("example", () => {});'],
+  ["tests/skip-after-cast.test.ts", '(test as any).skip("example", () => {});'],
+  ["scripts/jsdoc-directive.ts", '/** @ts-ignore */\nconst value: number = "text";'],
+  [
+    "scripts/directive-after-reason.ts",
+    '/*\n * reason\n * @ts-ignore */\nconst value: number = "text";',
+  ],
+  ["apps/backend/src/verai/noqa_after_reason.py", "x = 1  # reason # noqa"],
+  ["apps/backend/tests/test_skip_alias.py", "import pytest\nskip = pytest.skip"],
+  [
+    "apps/backend/tests/test_skip_exception.py",
+    'import pytest\nraise pytest.skip.Exception("example")',
+  ],
 ])("asks for review before adding a suppression to %s", (file_path, new_string) => {
   expect(runHook("PreToolUse", "Edit", { file_path, new_string })?.permissionDecision).toBe("ask");
   expect(
@@ -110,17 +158,9 @@ test.each([
 });
 
 test("the Python check can read ordinary strings before the backend environment exists", () => {
-  const cwd = mkdtempSync(join(tmpdir(), "verai-clean-checkout-"));
-  temporary.push(cwd);
-  cpSync(".claude/hooks", join(cwd, ".claude/hooks"), { recursive: true });
-  const result = spawnSync(process.execPath, [".claude/hooks/files.ts"], {
-    cwd,
-    input: JSON.stringify({
-      hook_event_name: "PreToolUse",
-      tool_name: "Write",
-      tool_input: { file_path: "example.py", content: 'example = "pytest.skip()"' },
-    }),
-    encoding: "utf8",
+  const result = runCopiedHook(hooksCopy(), "Write", {
+    file_path: "example.py",
+    content: 'example = "pytest.skip()"',
   });
   expect(result.status).toBe(0);
   expect(result.stdout).toBe("");
@@ -138,6 +178,40 @@ test.each([
     expect(decision?.permissionDecision).toBe("ask");
   },
 );
+
+test.each([
+  [
+    "example.ts",
+    [
+      'const label = "before";',
+      "const run = process.env.CI ? test.skip : test;",
+      'test.skip.each`value\n${1}`("example", () => {});',
+      '(test.skip)("example", () => {});',
+      '(test as any).skip("example", () => {});',
+      "/** @ts-ignore */",
+      'const first: number = "text";',
+      "/*\n * reason\n * @ts-ignore */",
+      'const second: number = "text";',
+    ],
+  ],
+  [
+    "example.py",
+    [
+      "import pytest",
+      'label = "before"',
+      "x = 1  # reason # noqa",
+      "skip = pytest.skip",
+      'raise pytest.skip.Exception("example")',
+    ],
+  ],
+])("ordinary edits beside unchanged suppressions in %s need no review", (name, lines) => {
+  const source = lines.join("\n");
+  const file_path = fixture(name, source);
+  const edit = { file_path, old_string: "before", new_string: "changed label" };
+  const content = source.replace("before", "changed label");
+  expect(runHook("PreToolUse", "Edit", edit)).toBeUndefined();
+  expect(runHook("PreToolUse", "Write", { file_path, content })).toBeUndefined();
+});
 
 const manifest = {
   name: "example",
@@ -229,6 +303,9 @@ test.each([
   "scripts/.claude/settings.json",
   "docs/definition-of-ready.md",
   "docs/definition-of-done.md",
+  "docs/factory.md",
+  "pnpm-workspace.yaml",
+  "scripts/factory-plan.ts",
   "apps/web/vitest.browser.config.ts",
   "scripts/quality/check-suites.ts",
   "scripts/quality/check-workspaces.ts",
