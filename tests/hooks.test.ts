@@ -128,6 +128,10 @@ test.each([
   ["tests/skip-each-template.test.ts", 'test.skip.each`value\n${1}`("example", () => {});'],
   ["tests/skip-in-parentheses.test.ts", '(test.skip)("example", () => {});'],
   ["tests/skip-after-cast.test.ts", '(test as any).skip("example", () => {});'],
+  [
+    "tests/skip-through-namespace.test.ts",
+    'import * as v from "vite-plus/test";\nv.test.skip("example", () => {});',
+  ],
   ["scripts/jsdoc-directive.ts", '/** @ts-ignore */\nconst value: number = "text";'],
   [
     "scripts/directive-after-reason.ts",
@@ -170,6 +174,19 @@ test.each([
   ["example.ts", "test.todo('example');", "todo", "skip"],
   ["example.py", "@pytest.mark.slow\ndef test_example(): pass", "slow", "skip"],
   ["example.py", "@pytest.mark.skipif(False)\ndef test_example(): pass", "False", "True"],
+  [
+    "example.ts",
+    "const first = test.skip;\nconst second = test;",
+    "second = test",
+    "second = test.skip",
+  ],
+  [
+    "example.py",
+    "import pytest\nfirst = pytest.skip\nsecond = pytest",
+    "second = pytest",
+    "second = pytest.skip",
+  ],
+  ["example.ts", "/* eslint-disable\n   no-console */", "no-console", "no-console, no-debugger"],
 ])(
   "an edit that completes a suppression in %s requires review",
   (name, content, old_string, new_string) => {

@@ -21,10 +21,11 @@ function suppressions(path: string, source: string) {
   const parsed = parseSync(path, source);
   if (parsed.errors.length) throw new Error("Cannot parse source");
   const matches = parsed.comments
-    .flatMap(({ value }) => value.split("\n"))
-    .map((line) => line.trim())
-    .filter((line) =>
-      /^[\s/*]*(?:@ts-(?:ignore|nocheck|expect-error)|oxlint-disable|eslint-disable)\b/.test(line),
+    .map(({ value }) => value.trim())
+    .filter((comment) =>
+      /^[\s/*]*(?:@ts-(?:ignore|nocheck|expect-error)|oxlint-disable|eslint-disable)\b/m.test(
+        comment,
+      ),
     );
   function visit(node: unknown) {
     if (!node || typeof node !== "object") return;
@@ -32,7 +33,9 @@ function suppressions(path: string, source: string) {
       const modifier = testModifier(node);
       if (
         modifier &&
-        /^(?:test|it|describe|suite)(?:\.\w+)*\.(?:only|skip|skipIf|runIf)\b/.test(modifier) &&
+        /(?:^|\.)(?:test|it|describe|suite)(?:\.\w+)*\.(?:only|skip|skipIf|runIf)\b/.test(
+          modifier,
+        ) &&
         "start" in node &&
         typeof node.start === "number" &&
         "end" in node &&
