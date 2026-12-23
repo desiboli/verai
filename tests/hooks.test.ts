@@ -143,11 +143,41 @@ test.each([
     "apps/backend/tests/test_skip_exception.py",
     'import pytest\nraise pytest.skip.Exception("example")',
   ],
+  ["tests/expected-failure.test.ts", 'test.fails("example", () => {});'],
+  ["tests/unwritten.test.ts", 'test.todo("example");'],
+  ["apps/backend/tests/test_imported_skip.py", 'from pytest import skip\nskip("example")'],
+  ["apps/backend/tests/test_renamed_skip.py", "from pytest import skip as omit\nrun = omit"],
+  [
+    "apps/backend/tests/test_imported_mark.py",
+    "from pytest import mark\n@mark.skip\ndef test_example(): pass",
+  ],
+  ["apps/backend/tests/test_renamed_module.py", 'import pytest as p\np.skip("example")'],
+  ["apps/backend/tests/test_optional_import.py", 'import pytest\npytest.importorskip("example")'],
+  ["apps/backend/src/verai/ruff_file.py", "# ruff: noqa\nx = 1"],
+  ["apps/backend/src/verai/flake8_file.py", "# flake8: noqa\nx = 1"],
+  ["apps/backend/src/verai/pyright_file.py", "# pyright: basic\nx = 1"],
+  [
+    "apps/backend/src/verai/pyright_exception.py",
+    "# pyright: strict, reportPrivateUsage=false\nx = 1",
+  ],
 ])("asks for review before adding a suppression to %s", (file_path, new_string) => {
   expect(runHook("PreToolUse", "Edit", { file_path, new_string })?.permissionDecision).toBe("ask");
   expect(
     runHook("PreToolUse", "Write", { file_path, content: new_string })?.permissionDecision,
   ).toBe("ask");
+});
+
+test.each([
+  ["apps/backend/src/verai/reader.py", "def skip(count): return count\nskip(2)\nrows.skip(2)"],
+  [
+    "apps/backend/src/verai/parser_use.py",
+    "from parsers import skip\nimport reader as p\nskip(2)\np.skip(2)",
+  ],
+  ["apps/backend/src/verai/strict_file.py", "# pyright: strict\nx = 1"],
+  ["apps/web/src/tasks.ts", "tasks.todo(1);\nlogin.fails(2);\nrows.skip(3);"],
+])("names that only resemble a suppression in %s need no review", (file_path, content) => {
+  expect(runHook("PreToolUse", "Edit", { file_path, new_string: content })).toBeUndefined();
+  expect(runHook("PreToolUse", "Write", { file_path, content })).toBeUndefined();
 });
 
 test.each([
@@ -187,6 +217,7 @@ test.each([
     "second = pytest.skip",
   ],
   ["example.ts", "/* eslint-disable\n   no-console */", "no-console", "no-console, no-debugger"],
+  ["example.py", 'from pytest import skip\nskip("one")\nrun("two")', "run", "skip"],
 ])(
   "an edit that completes a suppression in %s requires review",
   (name, content, old_string, new_string) => {

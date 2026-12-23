@@ -8,9 +8,11 @@ The scaffold has two language ecosystems and several agent clients. Instructions
 
 ## Decision
 
-Use `pnpm run quality` as the entry point in development and GitHub Actions. Keep Vite+, Vitest, uv, Ruff, Pyright, import-linter and pytest in their existing toolchains. Separate app-specific checks remain where the evidence is produced. Keeping distinct local and CI command lists would make it easier for one to miss a check.
+Use `pnpm run quality` as the entry point in GitHub Actions and for normal and critical changes in development. Keep Vite+, Vitest, uv, Ruff, Pyright, import-linter and pytest in their existing toolchains. Separate app-specific checks remain where the evidence is produced. Keeping distinct local and CI command lists would make it easier for one to miss a check.
 
-Claude's hooks provide feedback during edits. The project workflows prepare local results by default. Publication stays under the user's control.
+Since 2026-12-22 the [risk level](../factory.md#choose-the-workflow) decides the local work. The first version made no distinction by risk. A `simple` change now runs focused checks and leaves the full gate to CI. A `critical` change adds a security review. Every merge still needs the full gate, so a level set too low can miss a review or a check outside the gate, such as an AI evaluation, but no check in the gate. The coordinator therefore classifies the actual diff before starting and again before handoff.
+
+Claude's hooks provide feedback during edits. They ask for review of changes to the quality scripts, policy and dependencies, but they don't see shell commands and don't replace the gate. The project workflows prepare local results by default. Publication stays under the user's control.
 
 ## Consequences
 

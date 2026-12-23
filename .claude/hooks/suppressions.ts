@@ -33,7 +33,7 @@ function suppressions(path: string, source: string) {
       const modifier = testModifier(node);
       if (
         modifier &&
-        /(?:^|\.)(?:test|it|describe|suite)(?:\.\w+)*\.(?:only|skip|skipIf|runIf)\b/.test(
+        /(?:^|\.)(?:test|it|describe|suite)(?:\.\w+)*\.(?:only|skip|skipIf|runIf|todo|fails)\b/.test(
           modifier,
         ) &&
         "start" in node &&
