@@ -79,7 +79,7 @@ These apply to all code in the repo: naming, readability, responsibility and com
 
 ## Reference implementations
 
-Use these examples to see how each kind of feature fits the codebase. Fill in missing references as the code arrives.
+Use the [reference list](../../docs/reference-implementations.md) to see how each kind of feature fits the codebase. Fill in missing references as the code arrives.
 
 - Before you build something, read the reference for its kind, if there is one, and follow its shape: file layout, names, tests and error handling.
 - As soon as code you write or review meets all of the following, make it the reference for its kind:
@@ -92,15 +92,3 @@ Use these examples to see how each kind of feature fits the codebase. Fill in mi
 - Add the reference in the same pull request as the code, and say so in your report, so the user can veto it.
 - Keep the references true. When linked code moves, update the link. When it stops following the rules, fix it or remove the link. When an example and a rule disagree, the rule wins.
 - When a feature fits none of the kinds, add a new kind.
-
-The kinds:
-
-- a factory verification driver: `scripts/factory-checks.ts`, `verifyStorybook` runs a component's `storybookSuites` entry and checks both stories and interaction results before reporting browser evidence
-- a check in `review`, with its calculation trail and unit tests: none yet
-- a term type in the `agreements` registry: none yet
-- an endpoint in `api` that calls a module's `api.py`, with its isolation tests: none yet
-- a port with its adapter and the fake that tests use, such as object storage: none yet
-- a Temporal workflow with its activities and replay test: none yet
-- an Alembic migration, as an expand step: none yet
-- a screen in `apps/web` with its loading, empty and error states: none yet
-- a component in `packages/ui`: none yet

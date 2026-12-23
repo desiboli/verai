@@ -33,7 +33,9 @@ Preview roles without an AI call with `pnpm run factory:plan api figma`. [CLAUDE
 
 The [factory guide](docs/factory.md) explains the feature map, corrections and automatic guardrails. Try `pnpm run factory:verify show backend-health` and `pnpm run factory:verify run backend-health` for a real API check. Use `pnpm run factory:verify rehearse invoice-review` for synthetic evidence only. `pnpm run factory:check` checks the records, comment policy, workspace imports and runtime restrictions as part of the shared gate. See the [engineering notes](docs/engineering-notes.md) for implementation rationale.
 
-Claude's [file hooks](.claude/hooks/files.ts) guard direct file operations and format the edited file. They deny hard-linked files, which can include files in package caches. Edits to checks or common suppressions prompt for review. Hooks cannot isolate shell commands or external tools. The delivery guard applies to competing Skill calls when the feature workflow is active.
+Claude's [file hooks](.claude/hooks/files.ts) guard direct file operations and format the edited file. They deny hard-linked files, which can include files in package caches. The [factory guide](docs/factory.md#choose-the-workflow) describes how to choose a risk level, register test files and recognize edits that require review. The hook explains each review request in Swedish.
+
+Hooks cannot isolate shell commands or external tools. The delivery guard applies to competing Skill calls when the feature workflow is active.
 
 To opt in to local agent timing, create an empty `.claude/agent-activity.log` with `touch .claude/agent-activity.log`. It records only timestamps, event names, roles and agent IDs. Keep this ignored log local.
 
@@ -163,4 +165,4 @@ verai/
 
 ## Better Auth Schema Generation
 
-After changing auth plugins or schema options, run `pnpm run auth:generate` at the root and review the diff. The [generator](scripts/auth-schema.ts) uses the catalog version of the Better Auth CLI and [shared auth settings](packages/auth/src/config.ts) with synthetic values and no database connection. A cold CLI cache needs npm registry access. `pnpm run auth:check` compares the result without overwriting tracked files. When the tables change, run `pnpm run db:generate` and review the migration before applying it.
+After changing auth plugins or schema options, run `pnpm run auth:generate` at the root and review the diff. The [generator](scripts/quality/auth-schema.ts) uses the catalog version of the Better Auth CLI and [shared auth settings](packages/auth/src/config.ts) with synthetic values and no database connection. A cold CLI cache needs npm registry access. `pnpm run auth:check` compares the result without overwriting tracked files. When the tables change, run `pnpm run db:generate` and review the migration before applying it.

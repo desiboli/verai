@@ -1,11 +1,29 @@
 [
   {
+    "id": "scope-factory-edit-prompts",
+    "feature": "factory",
+    "pattern": "A directory-wide review rule interrupts every update to verification records and ordinary scripts.",
+    "prevention": "Keep ordinary scripts and descriptive metadata under normal permissions. Protect quality code, compare registered test coverage and parse suppressions separately from example strings.",
+    "layer": "workflow",
+    "guard": ".claude/hooks/review.ts",
+    "regression": "tests/hooks.test.ts"
+  },
+  {
+    "id": "keep-guards-independent",
+    "feature": "factory",
+    "pattern": "A guard stops guarding when a module it loads fails.",
+    "prevention": "Decide denials before loading other modules. If a later module fails, ask for review so the module can still be repaired.",
+    "layer": "workflow",
+    "guard": ".claude/hooks/files.ts",
+    "regression": "tests/hooks.test.ts"
+  },
+  {
     "id": "prevent-workaround-comments",
     "feature": "factory",
     "pattern": "A workaround can become precedent when a comment justifies keeping it.",
     "prevention": "Reject new source comments. Use a named regression test and record the reason for a lasting constraint in the relevant design document.",
     "layer": "static-analysis",
-    "guard": "scripts/check-comments.ts",
+    "guard": "scripts/quality/check-comments.ts",
     "regression": "tests/factory-verification.test.ts"
   },
   {
@@ -14,7 +32,7 @@
     "pattern": "A path to an input fixture can be mistaken for an executable regression test.",
     "prevention": "Require an existing test filename and have the reviewer run the counterexample.",
     "layer": "static-analysis",
-    "guard": "scripts/factory-catalog.ts",
+    "guard": "scripts/quality/factory-catalog.ts",
     "regression": "tests/factory-verification.test.ts"
   },
   {
@@ -23,7 +41,7 @@
     "pattern": "A fixture can point outside the checkout even when its name looks local.",
     "prevention": "Check every catalog and fixture at the point of use and reject symlinks and hard links.",
     "layer": "architecture",
-    "guard": "scripts/factory-catalog.ts",
+    "guard": "scripts/quality/factory-catalog.ts",
     "regression": "tests/factory-verification.test.ts"
   },
   {
@@ -32,7 +50,7 @@
     "pattern": "A synthetic response can look like proof that an invoice ran through Verai.",
     "prevention": "Keep rehearsal and product verification separate. A request to verify an unavailable feature must exit unsuccessfully.",
     "layer": "types",
-    "guard": "scripts/factory-verify.ts",
+    "guard": "scripts/quality/factory-verify.ts",
     "regression": "tests/factory-verification.test.ts"
   },
   {
@@ -77,7 +95,7 @@
     "pattern": "A relative path or alias can bypass the package import rules.",
     "prevention": "Check dependency declarations, resolved destinations and public exports.",
     "layer": "architecture",
-    "guard": "scripts/check-workspaces.ts",
+    "guard": "scripts/quality/check-workspaces.ts",
     "regression": "tests/guardrails.test.ts"
   },
   {
@@ -86,7 +104,7 @@
     "pattern": "Raw env, storage or HTML access and arbitrary styles bypass application boundaries.",
     "prevention": "Inspect authored syntax and report the affected file and line.",
     "layer": "static-analysis",
-    "guard": "scripts/runtime-rules.ts",
+    "guard": "scripts/quality/runtime-rules.ts",
     "regression": "tests/guardrails.test.ts"
   },
   {
@@ -95,7 +113,7 @@
     "pattern": "Hand-edited generated auth tables can diverge from the configured provider.",
     "prevention": "Regenerate with synthetic settings and compare without rewriting the checkout.",
     "layer": "workflow",
-    "guard": "scripts/auth-schema.ts",
+    "guard": "scripts/quality/auth-schema.ts",
     "regression": "tests/auth-schema.test.ts"
   },
   {
@@ -104,7 +122,7 @@
     "pattern": "A browser project can disappear or report skipped cases while a build succeeds.",
     "prevention": "Require every expected project and every test to pass in the full run.",
     "layer": "test",
-    "guard": "scripts/suite-reporter.ts",
+    "guard": "scripts/quality/suite-reporter.ts",
     "regression": "tests/suite-policy.test.ts"
   },
   {

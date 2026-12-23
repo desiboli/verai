@@ -11,12 +11,53 @@ function preview(...labels: string[]) {
   return JSON.parse(result.stdout);
 }
 
-test("the smallest behavior change gets one writer after RED and an independent reviewer", () => {
+test("the default behavior change gets one writer after RED and an independent reviewer", () => {
   expect(preview()).toMatchObject({
     agents: ["test-engineer", "developer", "code-reviewer"],
     baseline: "RED",
+    risk: "normal",
+    localQuality: true,
+    ciRequired: true,
   });
 });
+
+test("simple work keeps CI and focuses local checks without specialist handoffs", () => {
+  expect(preview("simple")).toMatchObject({
+    agents: [],
+    baseline: "focused",
+    risk: "simple",
+    localQuality: false,
+    ciRequired: true,
+  });
+});
+
+test("a lower risk label cannot remove a required review", () => {
+  expect(preview("normal")).toEqual(preview());
+  expect(preview("simple", "frontend")).toMatchObject({
+    risk: "normal",
+    agents: expect.arrayContaining(["frontend-developer", "code-reviewer", "ux-reviewer"]),
+    localQuality: true,
+    ciRequired: true,
+  });
+  expect(preview("simple", "security")).toMatchObject({
+    risk: "critical",
+    agents: expect.arrayContaining(["security-reviewer"]),
+    localQuality: true,
+    ciRequired: true,
+  });
+});
+
+test.each(["critical", "auth", "migration", "api", "dependency", "ai", "database"])(
+  "%s requires critical review and full quality checks",
+  (label) => {
+    expect(preview(label)).toMatchObject({
+      risk: "critical",
+      agents: expect.arrayContaining(["security-reviewer"]),
+      localQuality: true,
+      ciRequired: true,
+    });
+  },
+);
 
 test("an access change across API and UI uses both specialists in order and reviews both risks", () => {
   const plan = preview("requirements", "coordination", "backend", "figma", "security");

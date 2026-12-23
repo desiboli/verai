@@ -1,0 +1,56 @@
+[
+  {
+    "id": "auth-readiness",
+    "coverage": "route",
+    "tests": ["apps/server/src/readiness.test.ts", "apps/server/src/request-logging.test.ts"]
+  },
+  {
+    "id": "web-auth",
+    "coverage": "browser",
+    "tests": ["apps/web/src/components/auth.browser.tsx"]
+  },
+  {
+    "id": "example-panel",
+    "coverage": "browser",
+    "tests": [
+      "apps/web/src/components/example-panel/example-content.test.ts",
+      "apps/web/src/components/example-panel/example-panel.browser.tsx"
+    ]
+  },
+  {
+    "id": "button",
+    "coverage": "component",
+    "tests": [
+      "apps/storybook/src/components/button.stories.tsx",
+      "apps/storybook/src/components/button.test.tsx"
+    ]
+  },
+  {
+    "id": "sign-in-button",
+    "coverage": "component",
+    "tests": [
+      "apps/storybook/src/components/sign-in-button.stories.tsx",
+      "apps/storybook/src/components/sign-in-button.test.tsx"
+    ]
+  },
+  {
+    "id": "input-field",
+    "coverage": "component",
+    "tests": [
+      "apps/storybook/src/components/input.stories.tsx",
+      "apps/storybook/src/components/input.test.tsx",
+      "apps/storybook/src/components/input.validity.test.tsx",
+      "apps/storybook/src/components/input-group.test.tsx"
+    ]
+  },
+  {
+    "id": "typography",
+    "coverage": "component",
+    "tests": ["apps/storybook/src/foundations/typography.stories.tsx"]
+  },
+  {
+    "id": "logo",
+    "coverage": "component",
+    "tests": ["apps/storybook/src/components/logo.stories.tsx"]
+  }
+]

@@ -14,7 +14,7 @@ test("the factory rejects unsafe shortcuts without printing source values", ({
     writeFileSync(join(cwd, path), value);
   }
   function check() {
-    return spawnSync(process.execPath, [resolve("scripts/check-workspaces.ts")], {
+    return spawnSync(process.execPath, [resolve("scripts/quality/check-workspaces.ts")], {
       cwd,
       encoding: "utf8",
     });

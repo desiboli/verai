@@ -1,6 +1,20 @@
 # Verify a change in Verai
 
-The [feature map](feature-map.json) describes the checks that can be run today. Each ID selects a fixed driver. The map contains no executable commands. Start with `pnpm run factory:plan` and the labels that describe the work. The plan suggests boundaries to inspect. Choose the IDs that actually cover the changed behavior.
+The [feature map](feature-map.json) describes each behavior. The [suite registry](feature-suites.json) assigns test files to features. Only the [verification code](../scripts/quality/factory-checks.ts) selects executables, projects and options.
+
+## Choose the workflow
+
+Run `pnpm run factory:plan` with the [applicable labels](../CLAUDE.md#coordinating-work). The plan interprets labels. The coordinator checks the actual diff against the criteria below before starting and again before handoff. Raise the level as soon as the scope changes.
+
+| Level      | Scope                                                                                                                                                                                                     | Local work                                                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `simple`   | Spelling, explanatory prose, reference links and descriptive package metadata only                                                                                                                        | The coordinator checks changed facts, links, formatting and affected commands, runs focused checks and reviews the diff. No mandatory handoff. |
+| `normal`   | Default for behavior changes, bug fixes, components, new test registrations and refactors                                                                                                                 | Run focused tests and full local quality. Use the applicable specialists and an independent reviewer.                                          |
+| `critical` | Auth, permissions, secrets, customer data, uploads, external input, AI, database, migrations, API contracts, logging, audit log, integrations, dependencies, agent policy, hooks, verification code or CI | Run all normal checks and the applicable domain checks. Include an independent security reviewer.                                              |
+
+Use `simple` alone. Adding a work label such as `frontend` raises the minimum to normal. The labels `api`, `auth`, `migration`, `database`, `ai`, `dependency` and `security` select critical even alongside a lower label. Add `security` when critical work has no label of its own, such as an upload check labeled `backend` or document text shown by a `frontend` change. Rules, skills, other agent instructions, this guide and the definitions of ready and done are agent policy, never `simple`. Use test-first for changed behavior and characterization tests for refactors. Every merge needs the full CI gate. Risk levels never grant permission to publish, migrate or change access.
+
+## Run a check
 
 | Command from the repository root                  | Evidence and limits                                                                                                                                      |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,19 +33,38 @@ The [feature map](feature-map.json) describes the checks that can be run today. 
 | `pnpm run factory:verify rehearse invoice-review` | Compare a synthetic response with the three source cells and check two failure outcomes.                                                                 |
 | `pnpm run factory:verify run invoice-review`      | Exit unsuccessfully with `unavailable` until the product can perform the review.                                                                         |
 
-Keep the JSON result with the criterion, command and revision. If a driver fails, run the focused test listed in the entry's sources to diagnose it locally. Restrict shared evidence to synthetic data. Missing, skipped and blocked checks leave the criterion open. The [full gate](testing-strategy.md) and independent review remain required.
+Keep the JSON result with the criterion, command and revision. If a driver fails, run the focused test listed in the entry's sources to diagnose it locally. Restrict shared evidence to synthetic data. Missing, skipped and blocked checks leave the criterion open.
 
 ## Invoice rehearsal
 
-The [synthetic response](../tests/fixtures/invoice-review.json) describes a finding for one hour-based charge and two separate outcomes for a missing and an unreadable time report. The [rehearsal](../scripts/rehearse-invoice.ts) holds the independent source cells in Swedish decimal notation. It checks the charged and agreed rates, time, exact amount, currency and role of each cell. It rejects either incomplete outcome if it claims a pass or reports an amount.
+The [synthetic response](../tests/fixtures/invoice-review.json) describes a finding for one hour-based charge and two separate outcomes for a missing and an unreadable time report. The [rehearsal](../scripts/quality/rehearse-invoice.ts) holds the independent source cells in Swedish decimal notation. It checks the charged and agreed rates, time, exact amount, currency and role of each cell. It rejects either incomplete outcome if it claims a pass or reports an amount.
 
 The arithmetic uses integer hundredths for this single example, which requires no rounding. This fixture provides no business rounding policy. It cannot verify extraction, agreement confirmation, the review engine, document highlighting or access control. When the review module exists, add a separate driver against its public interface and keep the negative examples.
 
 ## Keep the map current
 
 1. Choose a stable ID for each independently verifiable feature. Add or revise its [entry](feature-map.json) alongside the implementation. Include how to reach it, the user actions, expected state, a plausible failure, evidence limits and implementation and test paths. Link the ID in the spec and PR.
-2. Register the boundary in [the catalog](../scripts/factory-catalog.ts) and its fixed driver in [the CLI](../scripts/factory-verify.ts). Update planner suggestions where applicable. Keep user input out of executable names and arguments. New checks start with a failing test.
-3. Run `pnpm run factory:check`, the affected drivers and `pnpm run quality`. The catalog checks IDs, coverage and file references. Reviewers check that instructions still reproduce the feature and that new behavior has an entry.
+2. Add a matching `id`, `coverage` and nonempty `tests` array to [feature-suites.json](feature-suites.json). Include every test in the map entry's `sources`. Use existing regular files and repository-relative paths. For a component, follow the `button` entry. The frontend plan discovers it automatically.
+3. Run `pnpm run factory:check`, inspect `pnpm run factory:verify show <id>`, then run `pnpm run factory:verify run <id>`. Verify every listed file and project in the evidence. Run the full local gate for normal and critical work.
+
+| Coverage    | Accepted files                                                                       |
+| ----------- | ------------------------------------------------------------------------------------ |
+| `component` | A Storybook story in `apps/storybook/src` and any associated interaction tests       |
+| `browser`   | At least one `.browser.tsx` file in `apps/web/src`, optionally with unit tests there |
+| `route`     | Unit tests in `apps/server/src`                                                      |
+| `unit`      | Unit tests in `tests`, web, server or package source directories                     |
+
+The registry rejects commands, arbitrary options, duplicate entries and mismatched or unlisted tests. The tooling check, backend health check and invoice rehearsal retain fixed drivers. A new runner requires a reviewed change in `scripts/quality/`.
+
+## When Claude asks for review
+
+Ordinary scripts, reference examples and feature descriptions use normal session permissions. Adding a valid suite or extending its test list needs no additional hook approval. Removing a suite, changing its coverage or dropping a test asks for review. Review the registry diff for lost coverage in every delivery, including edits made outside Claude's file tools.
+
+The hook protects `scripts/quality/`, the [planner](../scripts/factory-plan.ts), the risk policy (this file), project instructions, CI, readiness and completion criteria, environment schemas, tool configuration and `pnpm-workspace.yaml`. It compares package manifests and allows changes to description, keywords, authorship, license, homepage, issue tracker, repository and funding metadata. Scripts, dependencies and other settings require review.
+
+The hook parses JavaScript, TypeScript and Python to distinguish test restrictions and suppression directives from example strings. An ambiguous edit or unavailable parser requires review. It recognizes the restrictions that the full test runners reject, written on `test`, `it`, `describe`, `suite` or `pytest`, including names imported from `pytest`. It doesn't follow renamed or destructured names in TypeScript, a `skip` option or a skip inside a running test. The hook is an early warning: the full test runners reject a run that reports a skipped, unwritten or expected-failure test, and the comment check rejects suppression comments in authored code.
+
+If the review module can't load, deny rules still apply and every other edit asks for review.
 
 ## Turn corrections into checks
 
@@ -45,12 +78,12 @@ For example, the Button overview can make a simulated state look correct. The in
 
 ## Automatic checks
 
-| Command                  | What it checks                                                                                                                                                                                                    |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm run factory:check` | [Catalog integrity](../scripts/factory-catalog.ts), [comments](../scripts/check-comments.ts), [workspace dependencies](../scripts/check-workspaces.ts) and [runtime code](../scripts/runtime-rules.ts).           |
-| `pnpm run check`         | Runs the factory checks and workspace type checks first. The web build generates the router types before [Vite+](../vite.config.ts) checks formatting and runs type-aware lint with warnings treated as failures. |
-| `pnpm run auth:check`    | Regenerates Better Auth tables in a temporary directory with synthetic settings. A mismatch fails without modifying the checkout.                                                                                 |
-| `pnpm run quality`       | Includes all of the above plus [complete test suites](testing-strategy.md), Python checks, disposable PostgreSQL and builds.                                                                                      |
+| Command                  | What it checks                                                                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run factory:check` | [Catalog integrity](../scripts/quality/factory-catalog.ts), [comments](../scripts/quality/check-comments.ts), [workspace dependencies](../scripts/quality/check-workspaces.ts) and [runtime code](../scripts/quality/runtime-rules.ts). |
+| `pnpm run check`         | Runs the factory checks and workspace type checks first. The web build generates the router types before [Vite+](../vite.config.ts) checks formatting and runs type-aware lint with warnings treated as failures.                       |
+| `pnpm run auth:check`    | Regenerates Better Auth tables in a temporary directory with synthetic settings. A mismatch fails without modifying the checkout.                                                                                                       |
+| `pnpm run quality`       | Includes all of the above plus [complete test suites](testing-strategy.md), Python checks, disposable PostgreSQL and builds.                                                                                                            |
 
 Use the public package exports for allowed dependencies. The workspace checker inspects package manifests and resolves static imports, re-exports, literal dynamic imports and aliases. The runtime checker flags direct environment access, common persistent storage APIs, HTML writes and hardcoded colors or arbitrary spacing in component styles. Derived colors based on theme variables are allowed. Review dynamically constructed paths, computed styles, indirect data flow and the meaning of domain names separately.
 
