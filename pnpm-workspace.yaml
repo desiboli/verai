@@ -16,5 +16,4 @@ catalog:
   "@tanstack/react-form": ^1.33.5
   "@types/react-dom": ^19.3.0
   tailwindcss: ^4.3.5
-  "@better-auth/expo": 1.7.30
   drizzle-orm: 1.0.0-rc.6

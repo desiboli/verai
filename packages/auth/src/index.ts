@@ -5,12 +5,8 @@ import { configureAuth, type AuthConfig } from "./config";
 
 export type { AuthConfig };
 
-export function createAuth(
-  env: AuthConfig,
-  database: Database,
-  desktopOrigins: readonly string[] = [],
-) {
-  return configureAuth(env, database, schema, desktopOrigins);
+export function createAuth(env: AuthConfig, database: Database) {
+  return configureAuth(env, database, schema);
 }
 
 export type Session = ReturnType<typeof createAuth>["$Infer"]["Session"];

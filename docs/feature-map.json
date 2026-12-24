@@ -71,23 +71,25 @@
   },
   {
     "id": "auth-readiness",
-    "title": "Auth readiness and safe request logs",
+    "title": "Auth readiness, safe request logs and trusted destinations",
     "coverage": "route",
-    "entry": "In-process Hono app with synthetic request markers and a separately tested database outage.",
+    "entry": "In-process Hono app with synthetic request markers, a synthetic visitor in memory and a separately tested database outage.",
     "steps": [
       "Request readiness on the service router.",
       "Inspect the problem response and captured log fields.",
-      "Exercise success, unknown routes, provider failures and exceptions through the logging middleware."
+      "Exercise success, unknown routes, provider failures and exceptions through the logging middleware.",
+      "In local development mode, sign in with a password from the web app and read the session. Repeat with verai://, exp:// and http://localhost:8081 as the destination and in the Origin header. Open an email verification link with each address as the destination."
     ],
-    "expected": "Readiness returns a 503 problem with database_unavailable. Request logs contain only safe metadata. Unexpected auth errors return a sanitized problem.",
-    "counterexample": "A query, cookie, request path, exception or connection detail appears in the response or logs.",
-    "evidence": "Route, application middleware and synthetic Better Auth endpoint tests. No live credentials or database are used.",
+    "expected": "Readiness returns a 503 problem with database_unavailable. Request logs contain only safe metadata. Unexpected auth errors return a sanitized problem. A sign-in from the web app gets a working session. A sign-in with an app or a foreign site as its destination or in its Origin header gets 403, no cookie and no redirect. An email verification link never redirects to an app.",
+    "counterexample": "A query, cookie, request path, exception or connection detail appears in the response or logs, or a correct password with an app address as the destination gives a session.",
+    "evidence": "Route, application middleware and synthetic Better Auth endpoint tests. No live credentials or database are used. The sign-in tests keep accounts in Better Auth's in-memory adapter, so they prove nothing about Drizzle or Postgres.",
     "sources": [
       "apps/server/src/readiness.ts",
       "apps/server/src/readiness.test.ts",
       "apps/server/src/index.ts",
       "packages/auth/src/index.ts",
       "apps/server/src/request-logging.test.ts",
+      "apps/server/src/app-destinations.test.ts",
       "packages/auth/src/config.ts"
     ]
   },
