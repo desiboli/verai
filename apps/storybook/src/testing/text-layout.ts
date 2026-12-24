@@ -37,15 +37,18 @@ export function measureTextBox(element: Element) {
 
 export function readTextLines(element: Element) {
   const text = getTextNode(element);
-  const wordsByLineTop = new Map<number, string[]>();
-  for (const { 0: word, index } of text.data.matchAll(/\S+/g)) {
+  const boundsByLineTop = new Map<number, { start: number; end: number }>();
+  for (const { index } of text.data.matchAll(/\S/g)) {
     const range = document.createRange();
     range.setStart(text, index);
-    range.setEnd(text, index + word.length);
+    range.setEnd(text, index + 1);
     const lineTop = roundPx(range.getBoundingClientRect().top);
-    wordsByLineTop.set(lineTop, [...(wordsByLineTop.get(lineTop) ?? []), word]);
+    const start = boundsByLineTop.get(lineTop)?.start ?? index;
+    boundsByLineTop.set(lineTop, { start, end: index + 1 });
   }
-  return [...wordsByLineTop.values()].map((words) => words.join(" "));
+  return [...boundsByLineTop.values()].map(({ start, end }) =>
+    text.data.slice(start, end).replaceAll(/\s+/g, " "),
+  );
 }
 
 export function measureWidthChangeAtOpticalSizePx(element: HTMLElement, opticalSize: number) {

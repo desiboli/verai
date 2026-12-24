@@ -10,6 +10,8 @@ interface AccessibilityValue {
 }
 
 interface AccessibilityNode {
+  nodeId: string;
+  parentId?: string;
   ignored: boolean;
   role?: AccessibilityValue;
   name?: AccessibilityValue;
@@ -17,6 +19,7 @@ interface AccessibilityNode {
 }
 
 const absentProperty = "absent";
+const textLayoutRoles = new Set(["generic", "paragraph", "InlineTextBox"]);
 
 function collectFrameIdsByUrl(tree: FrameTreeNode, url: string): string[] {
   const childFrameIds = (tree.childFrames ?? []).flatMap((child) =>
@@ -43,9 +46,37 @@ function isTextboxNamed(node: AccessibilityNode, name: string) {
   return !node.ignored && node.role?.value === "textbox" && node.name?.value === name;
 }
 
-export async function readAccessibleInvalid(textboxName: string) {
+async function readTestFrameNodes(): Promise<AccessibilityNode[]> {
   const frameId = await findTestFrameId();
   const { nodes } = await cdp().send("Accessibility.getFullAXTree", { frameId });
+  return nodes;
+}
+
+function collectDescendants(nodes: AccessibilityNode[], ancestorId: string): AccessibilityNode[] {
+  return nodes
+    .filter((node) => node.parentId === ancestorId)
+    .flatMap((child) => [child, ...collectDescendants(nodes, child.nodeId)]);
+}
+
+function describeStatus(nodes: AccessibilityNode[], status: AccessibilityNode) {
+  const exposed = collectDescendants(nodes, status.nodeId).filter(
+    (node) => !node.ignored && !textLayoutRoles.has(String(node.role?.value)),
+  );
+  return {
+    live: String(status.properties?.find((property) => property.name === "live")?.value.value),
+    content: exposed.map((node) => `${String(node.role?.value)}: ${String(node.name?.value)}`),
+  };
+}
+
+export async function readAccessibleStatuses() {
+  const nodes = await readTestFrameNodes();
+  return nodes
+    .filter((node) => !node.ignored && node.role?.value === "status")
+    .map((status) => describeStatus(nodes, status));
+}
+
+export async function readAccessibleInvalid(textboxName: string) {
+  const nodes = await readTestFrameNodes();
   const textboxes = nodes.filter((node) => isTextboxNamed(node, textboxName));
   const [textbox] = textboxes;
   if (!textbox || textboxes.length > 1) {
