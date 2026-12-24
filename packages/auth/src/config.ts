@@ -1,5 +1,4 @@
 import { drizzleAdapter, type DB } from "@better-auth/drizzle-adapter/relations-v2";
-import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 
 export type AuthConfig = {
@@ -8,12 +7,7 @@ export type AuthConfig = {
   CORS_ORIGIN: string;
 };
 
-export function configureAuth(
-  env: AuthConfig,
-  database: DB,
-  schema?: Record<string, unknown>,
-  desktopOrigins: readonly string[] = [],
-) {
+export function configureAuth(env: AuthConfig, database: DB, schema?: Record<string, unknown>) {
   return betterAuth({
     logger: { disabled: true },
     onAPIError: { throw: true },
@@ -21,13 +15,7 @@ export function configureAuth(
       provider: "pg",
       schema,
     }),
-    trustedOrigins: [
-      env.CORS_ORIGIN,
-      ...desktopOrigins,
-      "verai://",
-      "exp://",
-      "http://localhost:8081",
-    ],
+    trustedOrigins: [env.CORS_ORIGIN],
     emailAndPassword: { enabled: true },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
@@ -38,6 +26,5 @@ export function configureAuth(
         httpOnly: true,
       },
     },
-    plugins: [expo()],
   });
 }

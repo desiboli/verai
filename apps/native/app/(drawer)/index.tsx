@@ -1,21 +1,13 @@
-import { Button, Column, Host, Text as ExpoUIText } from "@expo/ui";
-import { Alert, View, ScrollView, StyleSheet } from "react-native";
+import { Host, Text as ExpoUIText } from "@expo/ui";
+import { View, ScrollView, StyleSheet } from "react-native";
 
 import { Container } from "@/components/container";
-import { SignIn } from "@/components/sign-in";
-import { SignUp } from "@/components/sign-up";
-import { authClient } from "@/lib/auth-client";
 import { NAV_THEME } from "@/lib/constants";
 import { useColorScheme } from "@/lib/use-color-scheme";
-
-function reportSignOutFailure() {
-  Alert.alert("Det gick inte att logga ut", "Försök igen.");
-}
 
 export default function Home() {
   const { colorScheme } = useColorScheme();
   const theme = colorScheme === "dark" ? NAV_THEME.dark : NAV_THEME.light;
-  const { data: session } = authClient.useSession();
 
   return (
     <Container>
@@ -33,47 +25,6 @@ export default function Home() {
               BETTER T STACK
             </ExpoUIText>
           </Host>
-
-          {session?.user ? (
-            <View
-              style={[styles.userCard, { backgroundColor: theme.card, borderColor: theme.border }]}
-            >
-              <Host style={styles.userHeader} matchContents={{ vertical: true }}>
-                <Column spacing={8}>
-                  <ExpoUIText textStyle={{ color: theme.text, fontSize: 16 }}>
-                    {`Welcome, ${session.user.name}`}
-                  </ExpoUIText>
-                  <ExpoUIText
-                    textStyle={{ color: theme.text, fontSize: 14 }}
-                    style={{ opacity: 0.7 }}
-                  >
-                    {session.user.email}
-                  </ExpoUIText>
-                </Column>
-              </Host>
-              <Host matchContents={{ vertical: true }}>
-                <Button
-                  label="Logga ut"
-                  variant="outlined"
-                  onPress={() => {
-                    authClient
-                      .signOut()
-                      .then(({ error }) => {
-                        if (error) reportSignOutFailure();
-                      })
-                      .catch(reportSignOutFailure);
-                  }}
-                />
-              </Host>
-            </View>
-          ) : null}
-
-          {!session?.user && (
-            <>
-              <SignIn />
-              <SignUp />
-            </>
-          )}
         </View>
       </ScrollView>
     </Container>
@@ -93,15 +44,6 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     height: 34,
     marginBottom: 24,
-  },
-  userCard: {
-    marginBottom: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderRadius: 16,
-  },
-  userHeader: {
-    marginBottom: 8,
   },
   paymentActions: {
     marginTop: 12,

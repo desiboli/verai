@@ -2,7 +2,11 @@
   {
     "id": "auth-readiness",
     "coverage": "route",
-    "tests": ["apps/server/src/readiness.test.ts", "apps/server/src/request-logging.test.ts"]
+    "tests": [
+      "apps/server/src/readiness.test.ts",
+      "apps/server/src/request-logging.test.ts",
+      "apps/server/src/app-destinations.test.ts"
+    ]
   },
   {
     "id": "web-auth",

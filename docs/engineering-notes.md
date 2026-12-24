@@ -10,6 +10,11 @@ Use these notes when changing the code they describe. Put new decisions in [ADRs
 - Readiness reports an unreachable database for connection failures and timeouts. Unexpected errors must surface. Report only error class names because messages and nested driver causes can contain connection details. Check the [API tests](../apps/backend/tests/test_readiness.py) and [auth tests](../apps/server/src/readiness.test.ts) against the reserved `.invalid` domain. Keep the driver options in those fixtures. Assert the specific 503 response before inspecting its fields. A generic routing failure could otherwise satisfy a negative assertion.
 - The [TLS tests](../apps/backend/tests/test_database_tls.py) isolate PostgreSQL and certificate environment variables, use a temporary key and fixed certificate dates, and require a recorded connection. A local listener can refuse TLS or present an untrusted certificate. Wait for the listener to stop before checking that it never received a startup message.
 
+## Auth service tests
+
+- Better Auth skips its origin and callback checks when `NODE_ENV` is `test` or `TEST` is set, and Vitest sets both. It reads `NODE_ENV` once, when its module loads. The [destination tests](../apps/server/src/app-destinations.test.ts) therefore stub both before they import the service, and a foreign site that must be rejected proves that the checks run. Copy that setup for every test of a trusted address. Without it, a rejected address looks accepted.
+- The same tests use synthetic environment values and replace the storage with Better Auth's in-memory adapter, because the service's Neon driver has no local database to connect to. Every other option comes from the real configuration.
+
 ## Shared UI and Storybook
 
 The [design system](design-system.md) and [ADR 002](adr/002-storybook-component-workshop.md) explain the Figma reference, Storybook isolation and browser projects. The [Button reference](../apps/storybook/src/components/button.reference.ts) comes from Knapp, Figma node 4:26. Update measurements only when the design changes. The Swedish desktop preview and the interaction tests share styles and fonts. Keep telemetry and static project metadata disabled. Pre-bundle shared UI dependencies to avoid mid-test reloads.
