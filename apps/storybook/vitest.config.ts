@@ -6,7 +6,7 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 
-import type { ReducedMotionPreference } from "./src/testing/browser-commands";
+import type { ForcedColorsScheme, ReducedMotionPreference } from "./src/testing/browser-commands";
 import viteConfig from "./vite.config";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -26,6 +26,8 @@ const emulateReducedMotion: BrowserCommand<[preference: ReducedMotionPreference]
   { page },
   preference,
 ) => page.emulateMedia({ reducedMotion: preference });
+const emulateForcedColors: BrowserCommand<[scheme: ForcedColorsScheme]> = ({ page }, scheme) =>
+  page.emulateMedia({ forcedColors: scheme && "active", colorScheme: scheme });
 
 export default mergeConfig(
   viteConfig,
@@ -45,7 +47,10 @@ export default mergeConfig(
             name: "interactions",
             include: ["src/**/*.test.tsx"],
             setupFiles: [join(root, "src/testing/setup.ts")],
-            browser: { ...chromium(), commands: { mouseDown, mouseUp, emulateReducedMotion } },
+            browser: {
+              ...chromium(),
+              commands: { mouseDown, mouseUp, emulateReducedMotion, emulateForcedColors },
+            },
           },
         },
       ],

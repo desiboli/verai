@@ -52,5 +52,14 @@
     "id": "logo",
     "coverage": "component",
     "tests": ["apps/storybook/src/components/logo.stories.tsx"]
+  },
+  {
+    "id": "notice",
+    "coverage": "component",
+    "tests": [
+      "apps/storybook/src/components/notice.stories.tsx",
+      "apps/storybook/src/components/notice.test.tsx",
+      "apps/storybook/src/foundations/colors.stories.tsx"
+    ]
   }
 ]

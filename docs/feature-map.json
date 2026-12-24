@@ -219,15 +219,16 @@
   },
   {
     "id": "typography",
-    "title": "Rubriktypsnitt in Storybook",
+    "title": "Rubriktypsnitt and text sizes in Storybook",
     "coverage": "component",
-    "entry": "Open Foundations/Typography in Storybook and choose Heading sizes or Page heading.",
+    "entry": "Open Foundations/Typography in Storybook and choose Heading sizes, Large amount, Large body text or Page heading.",
     "steps": [
       "Compare Heading sizes with the rows display/xl and heading/lg in the Figma frame Typografi.",
+      "Compare Large amount with the row display/lg, and Large body text with the row body/lg/regular and the frame's intro line, which is body/lg in the subtle text color.",
       "Compare Page heading with the heading of screen 1.1: the lines Hitta felen i, fakturan innan ni and betalar den. in a 500px column.",
       "In the developer tools, set font-variation-settings to \"opsz\" 14 on the 68px heading. It must get wider, because the browser otherwise sets the optical size from the font size."
     ],
-    "expected": "Both sizes use Bricolage Grotesque from the bundled font file, å, ä and ö included. The size token alone sets size, line height, letter spacing and weight, and cn keeps it next to a text color. The font file varies weight and optical size, and the browser sets the optical size from the font size. The heading of screen 1.1 breaks into the same three lines as in Figma and is 198px high.",
+    "expected": "The heading and amount sizes use Bricolage Grotesque from the bundled font file, å, ä and ö included. Their size token alone sets size, line height, letter spacing and weight. Large body text is DM Sans at 17/26, and its token sets no weight. cn keeps every size next to a text color. The font file varies weight and optical size, and the browser sets the optical size from the font size. The heading of screen 1.1 breaks into the same three lines as in Figma and is 198px high.",
     "counterexample": "A missing font file that leaves the fallback font under the right family name, a font file without the optical size axis that widens the 68px heading and breaks it before ni, a fixed optical size, a size token without its weight or letter spacing, or cn dropping the size next to a text color.",
     "evidence": "Chromium story test counts. The unit test of cn runs separately in test:unit. The line breaks catch a font file without the optical size axis, and the width check catches a fixed optical size. The stories check the size token alone: an explicit weight class (font-*) or tracking-* class on a screen's heading overrides the token's weight or letter spacing, and these stories can't catch that. A visual comparison against the Figma frame remains separate.",
     "sources": [
@@ -261,6 +262,34 @@
       "apps/storybook/src/components/logo.measure.ts",
       "apps/storybook/src/components/logo.stories.tsx",
       "apps/storybook/src/testing/computed-style.ts",
+      "apps/storybook/src/testing/text-layout.ts"
+    ]
+  },
+  {
+    "id": "notice",
+    "title": "Upplysning in Storybook, with its colors",
+    "coverage": "component",
+    "entry": "Open Components/Notice in Storybook and choose Overview, One line, Two lines or Repeated notice. The colors are in Foundations/Colors.",
+    "steps": [
+      "Compare Overview with Ton=Neutral and Ton=Fel in the Figma component set, and Two lines with the notice on screen 2.1b.",
+      "In Repeated notice, press Försök igen twice, then type in the field. With a screen reader on, the notice is read out once per press and never while typing.",
+      "Look at Overview without color, for example in forced colors. The icon and the text still tell the two notices apart.",
+      "Compare Divider in Foundations/Colors with the line around eller on screen 2.1b."
+    ],
+    "expected": "The rest state matches the Figma reference: 46px high with one line and 64px with two, in the neutral or the red colors. One polite status region is there from the start, also while it is empty, when it takes no space in a column with a gap. A new attempt empties the region and sets the text on the next frame, so the same text counts as a new announcement. The same attempt never repeats it, also when the page renders again. Each tone has its own icon, hidden from screen readers, next to text that says what happened. Focus stays where it was, a form reset can't reach the notice, and the stories pass axe.",
+    "counterexample": "The same red notice shown again after a new attempt without a new announcement, a notice that is announced again while the visitor types, a region that is mounted together with its first text, an empty region that is hidden from the accessibility tree or adds a gap, two tones that differ only in color, or an icon that is read out before the text.",
+    "evidence": "Chromium story and interaction test counts, including Chromium's accessibility tree. The tests prove that the region's text changes across frames, not that a screen reader speaks it: that check is manual. A visual comparison against the Figma frame remains separate. How a page scrolls to a notice or moves focus to it after a return from a provider is not covered. No page uses the notice yet.",
+    "sources": [
+      "packages/ui/src/components/notice.tsx",
+      "packages/ui/src/styles/globals.css",
+      "apps/storybook/src/components/notice.reference.ts",
+      "apps/storybook/src/components/notice.measure.ts",
+      "apps/storybook/src/components/notice.stories.tsx",
+      "apps/storybook/src/components/notice.test.tsx",
+      "apps/storybook/src/foundations/colors.reference.ts",
+      "apps/storybook/src/foundations/colors.stories.tsx",
+      "apps/storybook/src/testing/accessibility-tree.ts",
+      "apps/storybook/src/testing/live-region.ts",
       "apps/storybook/src/testing/text-layout.ts"
     ]
   },

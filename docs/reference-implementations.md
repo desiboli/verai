@@ -10,4 +10,4 @@ Use the [selection and maintenance rules](../.claude/rules/coding-standards.md#r
 - a Temporal workflow with its activities and replay test: none yet
 - an Alembic migration, as an expand step: none yet
 - a screen in `apps/web` with its loading, empty and error states: none yet
-- a component in `packages/ui`: none yet
+- A component in `packages/ui` is [Notice](../packages/ui/src/components/notice.tsx). It maps the tones of a Figma component set to typed values and tokens, and its [stories](../apps/storybook/src/components/notice.stories.tsx) and [tests](../apps/storybook/src/components/notice.test.tsx) check it against the [Figma reference](../apps/storybook/src/components/notice.reference.ts) and real input. `attempt` is specific to a live region, so don't copy it to other components.

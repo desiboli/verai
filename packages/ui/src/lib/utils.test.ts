@@ -30,6 +30,24 @@ describe("cn", () => {
     expect(cn("text-number-md", "text-foreground")).toBe("text-number-md text-foreground");
   });
 
+  it("keeps the large body size next to a text color", () => {
+    expect(cn("text-body-lg", "text-foreground")).toBe("text-body-lg text-foreground");
+  });
+
+  it("keeps the large display size next to a text color", () => {
+    expect(cn("text-display-lg", "text-foreground")).toBe("text-display-lg text-foreground");
+  });
+
+  it("lets the large body and display sizes replace another size", () => {
+    expect(cn("text-body-sm", "text-body-lg")).toBe("text-body-lg");
+    expect(cn("text-sm", "text-display-lg")).toBe("text-display-lg");
+  });
+
+  it("lets another size replace the large body and display sizes", () => {
+    expect(cn("text-body-lg", "text-body-md")).toBe("text-body-md");
+    expect(cn("text-display-lg", "text-display-xl")).toBe("text-display-xl");
+  });
+
   it("keeps the caption size next to a text color", () => {
     expect(cn("text-caption", "text-foreground")).toBe("text-caption text-foreground");
   });
